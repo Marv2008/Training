@@ -201,7 +201,7 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
     </section>
     <section>
       <h2>Basement setup</h2>
-      <p class="sub">Set it up once and leave it. The numbers match the ball mastery steps.</p>
+      <p class="sub">Set it up once and leave it. The numbers match the circuit steps. The ladder (7) goes in the cone weave lane.</p>
       <svg class="bsmt" viewBox="0 0 400 300" role="img" aria-label="Basement setup seen from above">
 <rect x="4" y="4" width="392" height="250" rx="6" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
 <text x="200" y="18" text-anchor="middle" font-size="10" fill="var(--soft)">back wall: no passes against it</text>
@@ -211,7 +211,7 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
 <path d="M306 100L308 62M318 62L316 100" stroke="var(--acc)" stroke-width="1.5" fill="none"/><circle cx="312" cy="108" r="9" fill="var(--acc)" fill-opacity=".2" stroke="var(--acc)" stroke-width="2"/><text x="312" y="111" text-anchor="middle" font-size="8" font-weight="700" fill="var(--ink)">DJ</text><text x="356" y="88" font-size="10" fill="var(--soft)">3 m</text>
 <circle cx="190" cy="34" r="9" fill="none" stroke="var(--soft)" stroke-width="2"/><text x="190" y="58" text-anchor="middle" font-size="9.5" fill="var(--soft)">bag: hook it up</text>
 <g fill="var(--acc)"><path d="M170 156l6 11h-12z"/><path d="M210 156l6 11h-12z"/><path d="M250 156l6 11h-12z"/><path d="M290 156l6 11h-12z"/><path d="M330 156l6 11h-12z"/><path d="M370 156l6 11h-12z"/></g>
-<text x="136" y="180" font-size="10.5" font-weight="700" fill="var(--ink)">Cone weave (2)</text>
+<text x="136" y="180" font-size="10.5" font-weight="700" fill="var(--ink)">Cone weave (2), ladder (7)</text>
 <text x="56" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">Gym corner</text><rect x="22" y="150" width="68" height="34" rx="3" fill="var(--pitch)" fill-opacity=".15" stroke="var(--pitch)"/><text x="56" y="171" text-anchor="middle" font-size="10" fill="var(--ink)">mat</text><text x="56" y="210" text-anchor="middle" font-size="9.5" fill="var(--soft)">bench, weights</text>
 <text x="136" y="214" font-size="10.5" font-weight="700" fill="var(--ink)">Fast feet, keep-ups</text><text x="136" y="230" font-size="9.5" fill="var(--soft)">(1, 6) ball below waist</text>
 <text x="268" y="214" font-size="10.5" font-weight="700" fill="var(--ink)">Turns (5)</text><path d="M276 236L360 222" stroke="var(--acc)" stroke-width="1.5"/><path d="M366 214l6 11h-12z" fill="var(--acc)"/>
@@ -257,17 +257,18 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
 const BLOCKS={
  gymA:{name:'Gym A: strength',items:[['Warm-up','5 min: jacks, leg swings, lunges, bridges'],['Goblet squat','3 x 10'],['Push-ups','3 x 8 to 12'],['Reverse lunge','3 x 8 each leg'],['One-arm dumbbell row','3 x 10 each arm'],['Single-leg glute bridge','2 x 10 each leg'],['Plank and side plank','3 x 30 s, 2 x 20 s each side'],['Copenhagen plank','2 x 15 s each side']]},
  gymB:{name:'Gym B: power',items:[['Warm-up','5 min: jacks, leg swings, lunges, bridges'],['Squat jumps','3 x 5, soft landings'],['Skater bounds','3 x 5 each side'],['Dumbbell Romanian deadlift','3 x 10'],['Bench step-ups','3 x 8 each leg'],['Nordic hamstring lowers','2 x 4 to 6, slow'],['Single-leg calf raises','2 x 15 each'],['Dead bug','3 x 8 each side']]},
- ball:{name:'Ball mastery',items:[['Fast feet','3 min: toe taps, sole rolls, inside-inside, pull-push'],['Cone weave','4 min: right, left, outside, sole rolls'],['Rebounder passes with a scan','5 min: look back, receive back foot, 25 each side'],['One-touch rebounder','3 rounds of 30 s'],['Turns','drag-back, inside hook, outside hook, Cruyff, 5 each foot'],['Keep-ups','3 min: beat your best']]},
+ ball:{name:'Basement circuit (about 20 min)',items:[['Fast feet','3 min: toe taps, sole rolls, inside-inside, pull-push'],['Cone weave','3 min: right, left, outside, sole rolls'],['Rebounder passes with a scan','4 min: look back, receive back foot, 20 each side'],['One-touch rebounder','3 rounds of 30 s'],['Turns','drag-back, inside hook, outside hook, Cruyff, 5 each foot'],['Keep-ups','3 min: beat your best, below the waist'],['Agility ladder','2 min: 4 patterns. Tape or cones until the ladder comes']]},
+ lite:{name:'Light circuit (10 min, practice days)',items:[['Fast feet','3 min: toe taps, sole rolls'],['One-touch rebounder','3 rounds of 30 s'],['Keep-ups','3 min: beat your best, below the waist']]},
  speed:{name:'Speed and agility',items:[['A-skips and high knees','2 x 10 m each'],['Fast feet over tape lines','4 patterns x 2'],['5-10-5 shuttle','4 reps, full rest'],['Reaction starts','6 reps'],['10 m sprints','6 reps, walk back']]},
- team:{name:'Team practice',items:[['Team practice','Give it everything'],['Extra: toe taps and keep-ups','10 min, optional']]},
+ team:{name:'Team practice',items:[['Team practice','Give it everything']]},
  reb:{name:'Rebounder',items:[['Touch away, then pass','20 each side'],['Thigh and chest control','rebounder tilted up, 20 each'],['Volleys','laces then inside foot, 3 rounds of 20'],['Check and decide','helper shouts turn or back, 20 reps'],['Weak foot only','2 min']]},
  run:{name:'2 km run',items:[['2 km run','Time it, screenshot for the team chat']]},
  mob:{name:'Mobility',items:[['Stretch 10 min','Hip flexor, hamstring, groin, calf, quad, glute: 30 s each side']]}
 };
-const ORDER=['gymA','gymB','ball','reb','speed','team','run','mob'];
-const SHORT={gymA:'Gym A',gymB:'Gym B',ball:'Ball mastery',reb:'Rebounder',speed:'Speed',team:'Team practice',run:'2 km run',mob:'Mobility'};
-const PLAN=[['team'],['gymA','ball','mob'],['team'],['team'],['gymB','ball','mob'],['ball','reb','mob'],['speed','mob']];
-const PLANTXT=['Team practice day','Gym A plus ball mastery','Team practice. Optional 10 min ball work','Team practice day','Gym B plus ball mastery','Light day: ball mastery and rebounder','Game day, or speed and agility if no game'];
+const ORDER=['gymA','gymB','ball','lite','reb','speed','team','run','mob'];
+const SHORT={gymA:'Gym A',gymB:'Gym B',ball:'Circuit',lite:'Light circuit',reb:'Rebounder',speed:'Speed',team:'Team practice',run:'2 km run',mob:'Mobility'};
+const PLAN=[['team','lite'],['gymA','ball','mob'],['team','lite'],['team','lite'],['gymB','ball','mob'],['ball','reb','mob'],['speed','mob']];
+const PLANTXT=['Team practice, plus the 10 min light circuit','Gym A plus the basement circuit','Team practice, plus the 10 min light circuit','Team practice, plus the 10 min light circuit','Gym B plus the basement circuit','Basement circuit plus rebounder extras','Rest day for the circuit: game, or speed and agility'];
 const TESTS=[{k:'tt',n:'Toe taps in 30 s',l:[50,65,80]},{k:'wall',n:'One-touch passes in 30 s',l:[20,26,32]},{k:'ku',n:'Keep-ups (feet, thigh, chest)',l:[20,40,75]},{k:'wk',n:'Weak-foot keep-ups',l:[10,20,35]},{k:'weave',n:'Cone weave, seconds',l:[20,16,13],low:1}];
 
 const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
@@ -464,6 +465,7 @@ X('juggle',{fast:1,tempo:1.1,anchor:'foot',ax:-25,w:[.15,.85],k:[RP({th2:50,sh2:
 X('rebpass',{fast:1,tempo:2.2,anchor:'foot',ax:-70,w:[.2,.3,.5],scene:[['reb',118]],k:[RP({th2:-30,sh2:-40,f2:60,ua1:-20,fa1:-10,ua2:30,fa2:40}),RP({th2:35,sh2:15,f2:110,ua1:30,fa1:40,ua2:-20,fa2:-10}),RP({th2:-2,ua:10,fa:20})],extra:(J,ph)=>{const s=[J.T2[0]+6,-10],w=112;let x;if(ph<.2)x=s[0];else if(ph<.5)x=s[0]+(w-s[0])*(ph-.2)/.3;else x=w+(s[0]-w)*(ph-.5)/.5;return RBALL([x,-10])}});
 X('rebair',{fast:1,tempo:2.6,anchor:'foot',ax:-70,w:[.45,.2,.35],scene:[['rebUp',100]],k:[RP({ua:30,fa:50}),RP({th2:70,sh2:20,f2:110,ua:40,fa:60}),RP({th2:-2,ua:30,fa:50})],extra:(J,ph)=>{const a=[122,-50],b=[J.K2[0]+8,J.K2[1]-14];let p;if(ph<.45){const u=ph/.45;p=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-70*Math.sin(Math.PI*u)]}else if(ph<.65)p=b;else{const u=(ph-.65)/.35;p=[b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u-30*Math.sin(Math.PI*u)]}return RBALL(p)}});
 const RIGMAP={'Warm-up':'march','Goblet squat':'goblet','Push-ups':'pushup','Reverse lunge':'lunge','One-arm dumbbell row':'dbrow','Single-leg glute bridge':'slbridge','Plank and side plank':'plank','Squat jumps':'sqjump','Skater bounds':'skater','Dumbbell Romanian deadlift':'rdl','Bench step-ups':'stepup','Nordic hamstring lowers':'nordic','Single-leg calf raises':'calf','Dead bug':'deadbug','Fast feet':'toetap','Keep-ups':'juggle','Rebounder passes with a scan':'rebpass','One-touch rebounder':'rebpass','Touch away, then pass':'rebpass','Check and decide':'rebpass','Thigh and chest control':'rebair','Volleys':'rebair','A-skips and high knees':'askip'};
+HOW['Agility ladder']={s:['Lay the ladder flat, or tape lines 45 cm apart (or a row of flat cones)','One foot in each box, then two feet in each box','Side-on: in-in-out-out down the ladder','Hops: two feet together, then one foot. Light and quiet'],q:'agility ladder drills youth soccer'};ANIM['Agility ladder']=ANIM['Fast feet over tape lines'];if(VID['Fast feet over tape lines'])VID['Agility ladder']=VID['Fast feet over tape lines'];
 const rigSvg=(id,ph)=>`<svg class="rig" data-ex="${id}" viewBox="-160 -232 320 248" role="img" aria-label="Animated coach showing the move">${renderScene(EX[id],ph||0)}</svg>`;
 let RIGT0=null;
 function rigLoop(now){if(RIGT0==null)RIGT0=now;const t=(now-RIGT0)/1000;document.querySelectorAll('svg.rig').forEach(el=>{const ex=EX[el.dataset.ex];if(ex)el.innerHTML=renderScene(ex,t/ex.tempo)});requestAnimationFrame(rigLoop)}
