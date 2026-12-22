@@ -113,6 +113,7 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
 .btn{background:var(--pitch);color:#fff;border:0;border-radius:12px;padding:0 16px;min-height:44px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
 .howto{margin:0;padding-left:20px}.howto li{margin:4px 0}
 .warnbox{background:#fff1e6;color:#7a2e00;border:2px solid #ff7a1a;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.45}.warnbox b{display:block;font-size:16px;margin-bottom:2px}
+.bsmt{width:100%;height:auto;display:block;margin:6px 0 8px;font-family:inherit}
 .note{font-size:13px;color:var(--soft);margin:14px 0 0;text-align:center}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;transition:transform .35s;max-width:90vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
@@ -197,6 +198,27 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
       <p class="sub">Shows at the top. Type it once on each phone.</p>
       <div class="grid2"><label class="field"><span>Name</span><input id="fName" maxlength="20" autocomplete="off"></label><label class="field"><span>Jersey number</span><input id="fNum" maxlength="2" inputmode="numeric"></label></div>
       <label class="field"><span>Position</span><select id="fPos"><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></label>
+    </section>
+    <section>
+      <h2>Basement setup</h2>
+      <p class="sub">Set it up once and leave it. The numbers match the ball mastery steps.</p>
+      <svg class="bsmt" viewBox="0 0 400 300" role="img" aria-label="Basement setup seen from above">
+<rect x="4" y="4" width="392" height="250" rx="6" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+<text x="200" y="18" text-anchor="middle" font-size="10" fill="var(--soft)">back wall: no passes against it</text>
+<g fill="none" stroke="var(--soft)" stroke-dasharray="4 3"><rect x="12" y="110" width="88" height="136" rx="6"/><rect x="236" y="26" width="152" height="104" rx="6"/><rect x="128" y="140" width="260" height="46" rx="6"/><rect x="128" y="194" width="124" height="52" rx="6"/><rect x="260" y="194" width="128" height="52" rx="6"/></g>
+<g fill="#d9a400" fill-opacity=".3" stroke="#d9a400" stroke-width="2"><rect x="110" y="70" width="12" height="12" rx="2"/><rect x="104" y="190" width="12" height="12" rx="2"/><rect x="96" y="226" width="12" height="12" rx="2"/></g>
+<rect x="282" y="30" width="60" height="9" rx="2" fill="var(--pitch)"/><text x="312" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">Rebounder</text>
+<path d="M306 100L308 62M318 62L316 100" stroke="var(--acc)" stroke-width="1.5" fill="none"/><circle cx="312" cy="108" r="9" fill="var(--acc)" fill-opacity=".2" stroke="var(--acc)" stroke-width="2"/><text x="312" y="111" text-anchor="middle" font-size="8" font-weight="700" fill="var(--ink)">DJ</text><text x="356" y="88" font-size="10" fill="var(--soft)">3 m</text>
+<circle cx="190" cy="34" r="9" fill="none" stroke="var(--soft)" stroke-width="2"/><text x="190" y="58" text-anchor="middle" font-size="9.5" fill="var(--soft)">bag: hook it up</text>
+<g fill="var(--acc)"><path d="M170 156l6 11h-12z"/><path d="M210 156l6 11h-12z"/><path d="M250 156l6 11h-12z"/><path d="M290 156l6 11h-12z"/><path d="M330 156l6 11h-12z"/><path d="M370 156l6 11h-12z"/></g>
+<text x="136" y="180" font-size="10.5" font-weight="700" fill="var(--ink)">Cone weave (2)</text>
+<text x="56" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">Gym corner</text><rect x="22" y="150" width="68" height="34" rx="3" fill="var(--pitch)" fill-opacity=".15" stroke="var(--pitch)"/><text x="56" y="171" text-anchor="middle" font-size="10" fill="var(--ink)">mat</text><text x="56" y="210" text-anchor="middle" font-size="9.5" fill="var(--soft)">bench, weights</text>
+<text x="136" y="214" font-size="10.5" font-weight="700" fill="var(--ink)">Fast feet, keep-ups</text><text x="136" y="230" font-size="9.5" fill="var(--soft)">(1, 6) ball below waist</text>
+<text x="268" y="214" font-size="10.5" font-weight="700" fill="var(--ink)">Turns (5)</text><path d="M276 236L360 222" stroke="var(--acc)" stroke-width="1.5"/><path d="M366 214l6 11h-12z" fill="var(--acc)"/>
+<text x="248" y="122" font-size="10.5" font-weight="700" fill="var(--ink)">Passes (3, 4)</text>
+<g transform="translate(10 270)"><rect width="12" height="12" rx="2" fill="#d9a400" fill-opacity=".3" stroke="#d9a400" stroke-width="2"/><text x="18" y="10" font-size="10.5" fill="var(--ink)">post: pad it, stay a step away</text></g>
+<text x="200" y="296" text-anchor="middle" font-size="9.5" fill="var(--soft)">Seen from above, not to scale</text></svg>
+      <ol class="howto"><li>Clear the open floor in the middle.</li><li>Wrap the posts in foam pipe insulation or pool noodles.</li><li>Put the rebounder against the back wall with an old blanket behind it. The walls are insulation, so no passes against them.</li><li>Keep the ball low: pipes, ducts and bulbs hang from the ceiling. No chips or high keep-ups down here.</li><li>Concrete floor: indoor or futsal shoes, a mat for floor exercises, and a futsal ball if you have one.</li><li>Sprints and shuttles go outside, in the garage or on the driveway.</li></ol>
     </section>
     <section>
       <h2>Calendar reminders</h2>
@@ -290,17 +312,17 @@ const HOW={
  'Rebounder passes with a scan':{s:['Stand 3 m from the rebounder','Pass, then look over your shoulder while the ball comes back','Receive across your body with your back foot','Pass with the other foot. 25 each side'],q:'scanning before receiving soccer drill',pic:'wall'},
  'One-touch rebounder':{s:['Stand 3 m away','One-touch passes for 30 seconds, count them','Rest 30 seconds','3 rounds. Use the timer below'],q:'one touch passing rebounder drill'},
  'Turns':{s:['Dribble at a cone','Drag-back, inside hook, outside hook, Cruyff turn','5 of each, each foot','After each turn, burst 3 m away fast'],q:'soccer turns drag back cruyff inside hook tutorial',pic:'turn'},
- 'Keep-ups':{s:['Both feet, thigh and chest','Small touches, ankle locked, toes up','Count your best in a row','Low ceiling? Feet and thigh only'],q:'how to juggle a soccer ball tips'},
+ 'Keep-ups':{s:['Both feet and thigh, chest when outside','Small touches, ankle locked, toes up','Count your best in a row','Basement: keep it below the waist. Chest keep-ups outside'],q:'how to juggle a soccer ball tips'},
  'Touch away, then pass':{s:['Pass into the rebounder','First touch goes left or right past a cone','Pass back with the other foot','20 each side'],q:'soccer rebounder first touch drills'},
- 'Thigh and chest control':{s:['Tilt the rebounder up so the ball comes back in the air','Cushion it with thigh or chest, let it drop','Pass it back on the ground','20 each'],q:'thigh and chest control soccer rebounder'},
- 'Volleys':{s:['Tilt the rebounder up','Volley back with the laces, toes pointed down','Then with the inside of the foot','3 rounds of 20'],q:'soccer volley technique rebounder'},
+ 'Thigh and chest control':{s:['Tilt the rebounder up a little, so the ball comes back no higher than your chest','Cushion it with thigh or chest, let it drop','Pass it back on the ground','20 each'],q:'thigh and chest control soccer rebounder'},
+ 'Volleys':{s:['Tilt the rebounder up a little, aim low','Volley back with the laces, toes pointed down','Then with the inside of the foot','3 rounds of 20'],q:'soccer volley technique rebounder'},
  'Check and decide':{s:['Pass into the rebounder and check your shoulder','A helper shouts turn or back','Turn: first touch takes the ball away and turn','Back: play it back first time'],q:'soccer scanning check shoulder turn drill'},
  'Weak foot only':{s:['Pick any rebounder drill','Weak foot only for 2 minutes','Slow and clean beats fast and sloppy'],q:'weak foot soccer drills at home'},
  'A-skips and high knees':{s:['A-skip: skip, driving one knee up to hip height','Opposite arm swings with the knee','High knees: quick steps, knees up, stay tall','2 x 10 m each'],q:'a skips high knees sprint drills youth'},
  'Fast feet over tape lines':{s:['Put tape lines on the floor 45 cm apart, like a ladder','One foot in each gap, then two feet in each gap','Side-on, in and out','Quick light feet, arms moving'],q:'agility ladder drills youth soccer'},
- '5-10-5 shuttle':{s:['3 cones in a line, 5 m apart. Start at the middle one','Run 5 m to one side, touch the line','Run 10 m to the far side, touch the line','Run 5 m back through the middle. Full rest between'],q:'5 10 5 pro agility shuttle'},
- 'Reaction starts':{s:['Lie face down','Someone claps or shouts go','Get up and sprint 5 m as fast as you can','Walk back, full rest'],q:'reaction start sprint drills youth soccer'},
- '10 m sprints':{s:['Start from a split stance','Lean forward, drive the arms','Full speed for 10 m','Walk back slowly, then go again'],q:'acceleration sprint technique youth'},
+ '5-10-5 shuttle':{s:['Outside or in the garage, not the basement. 3 cones in a line, 5 m apart, start at the middle one','Run 5 m to one side, touch the line','Run 10 m to the far side, touch the line','Run 5 m back through the middle. Full rest between'],q:'5 10 5 pro agility shuttle'},
+ 'Reaction starts':{s:['On a mat or grass, not concrete. Lie face down','Someone claps or shouts go','Get up and sprint 5 m as fast as you can','Walk back, full rest'],q:'reaction start sprint drills youth soccer'},
+ '10 m sprints':{s:['Outside or in the garage, not the basement. Start from a split stance','Lean forward, drive the arms','Full speed for 10 m','Walk back slowly, then go again'],q:'acceleration sprint technique youth'},
  'Stretch 10 min':{s:['Kneeling hip flexor, hamstring with leg on bench, side lunge for groin','Calf against the wall, standing quad, figure-4 glute','Hold 30 seconds each side','Breathe slowly, no bouncing'],q:'soccer stretching routine after training'}
 };
 
