@@ -463,7 +463,7 @@ function rigLoop(now){if(RIGT0==null)RIGT0=now;const t=(now-RIGT0)/1000;document
 const RIGNUM=()=>(typeof prof!=='undefined'&&prof&&prof.num)||'';
 const rigStatic=id=>`<div class="poses"><figure>${`<svg viewBox="-160 -232 320 248" role="img" aria-label="Start position">${renderScene(EX[id],0)}</svg>`}<figcaption>Start</figcaption></figure><figure><svg viewBox="-160 -232 320 248" role="img" aria-label="Finish position">${renderScene(EX[id],0.5)}</svg><figcaption>Finish</figcaption></figure></div>`;
 
-const CLIPS={'Goblet squat':[['clips/goblet-squat.mp4','Goblet squat']],'One-arm dumbbell row':[['clips/db-row.mp4','One-arm dumbbell row']],'Warm-up':[['clips/rope.mp4','1. Skipping rope'],['clips/band-walk.mp4','2. Band walks'],['clips/leg-swings.mp4','3. Leg swings'],['clips/lunges.mp4','4. Lunges']]};
+const CLIPS={'Goblet squat':[['clips/goblet-squat.mp4','Goblet squat']],'One-arm dumbbell row':[['clips/db-row.mp4','One-arm dumbbell row']],'Single-leg glute bridge':[['clips/glute-bridge.mp4','Single-leg glute bridge']],'Warm-up':[['clips/rope.mp4','1. Skipping rope'],['clips/band-walk.mp4','2. Band walks'],['clips/leg-swings.mp4','3. Leg swings'],['clips/lunges.mp4','4. Lunges']]};
 const clipHtml=c=>'<div class="clips'+(c.length>1?' two':'')+'">'+c.map(v=>`<figure><video class="clipv" src="${v[0]}" muted loop playsinline preload="metadata" ${RM?'controls':'autoplay'} aria-label="${v[1]} video"></video><figcaption>${v[1]}</figcaption></figure>`).join('')+'</div>';
 try{new MutationObserver(()=>playClips()).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 function playClips(){if(RM)return;document.querySelectorAll('video.clipv').forEach(v=>{v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})})}
