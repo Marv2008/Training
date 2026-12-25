@@ -232,6 +232,8 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
       <h2>Family sync</h2>
       <p class="sub" id="famTxt">This phone isn't linked yet. Open the family link once on each phone, and they'll show the same ticks and scores.</p>
       <div class="btns"><button class="btn" id="famCopy" hidden>Copy family link</button></div>
+      <label class="field" style="margin-top:12px"><span>Paste the family link here</span><input id="famIn" type="text" autocomplete="off" placeholder="https://marv2008.github.io/Training/#sync=..."></label>
+      <button class="ghost" id="famGo">Link this phone</button>
     </section>
     <section>
       <h2>Backup code</h2>
@@ -560,7 +562,7 @@ function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
 let STORE_OK=false,SINCE=null;try{localStorage.setItem('htt-test','1');STORE_OK=localStorage.getItem('htt-test')==='1';SINCE=localStorage.getItem('htt-since');if(STORE_OK&&!SINCE){SINCE=new Date().toISOString();localStorage.setItem('htt-since',SINCE)}}catch(e){STORE_OK=false}
 const FB='https://dj-s-home-training-4a3da-default-rtdb.firebaseio.com/fam/';
 let FAM=null,famT={};
-try{const m=location.hash.match(/sync=([A-Za-z0-9]{24,64})/);if(m){localStorage.setItem('htt-sync',m[1]);history.replaceState(null,'',location.pathname+location.search)}FAM=localStorage.getItem('htt-sync')}catch(e){}
+try{const m=location.hash.match(/sync=([A-Za-z0-9]{24,64})/);if(m){localStorage.setItem('htt-sync',m[1]);}FAM=localStorage.getItem('htt-sync')}catch(e){}
 function famMsg(ok){const s=document.getElementById('status');if(s)s.textContent=ok?'Synced with the family link. Ticks show on every linked phone.':'Could not sync right now. Saved on this phone, and it will sync when it can.'}
 function famReq(path,opt){return fetch(FB+FAM+path+'.json',opt).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
 function famPush(k){if(!FAM||!data[k])return;clearTimeout(famT[k]);famT[k]=setTimeout(()=>famReq('/days/'+k,{method:'PUT',body:JSON.stringify(data[k])}).then(()=>famMsg(true)).catch(()=>famMsg(false)),800)}
@@ -579,6 +581,7 @@ setTimeout(()=>{famPull();setInterval(()=>{if(document.visibilityState==='visibl
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famPull()});
 function famSetup(){const t=document.getElementById('famTxt'),b=document.getElementById('famCopy');if(!t||!FAM)return;t.textContent='This phone is linked. Ticks, scores and the player card sync with every phone that opened the family link.';b.hidden=false;b.onclick=()=>{const u=location.origin+location.pathname+'#sync='+FAM;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Family link copied. Send it only to family.')).catch(()=>prompt('Copy this link',u))}}
 setTimeout(famSetup,0);
+setTimeout(()=>{const g=document.getElementById('famGo');if(g)g.onclick=()=>{const v=(document.getElementById('famIn').value||'').trim();const m=v.match(/sync=([A-Za-z0-9]{24,64})/)||v.match(/^([A-Za-z0-9]{24,64})$/);if(!m){toast('That is not a family link. Copy the whole link and try again.');return}try{localStorage.setItem('htt-sync',m[1])}catch(e){}FAM=m[1];document.getElementById('famIn').value='';famSetup();famPull().then(()=>{render();toast('Linked! This phone now syncs.')})}},0);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 function save(k){
   if(data[k])data[k].t=Date.now();
