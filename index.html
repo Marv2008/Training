@@ -46,6 +46,7 @@ section h2{font-size:21px;margin-bottom:4px}
 .mission{background:var(--ink);color:var(--bg);border:0}
 .mission .sub{color:inherit;opacity:.75}
 .mission h2{font-size:26px}
+.dplan{display:grid;gap:8px;margin-top:12px}.dplan>div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}.dplan b{min-width:62px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#ffb36b}.dplan span{flex:1;font-size:15px;line-height:1.3}.dplan button{background:#ff7a1a;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:700}
 .mission .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .big{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 22px;min-height:52px;font:700 18px Outfit,sans-serif}
 .ghost{background:transparent;border:1px solid var(--line);border-radius:12px;padding:0 16px;min-height:44px}
@@ -159,6 +160,7 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
       <p class="sub" id="mDay">Today's mission</p>
       <h2 id="mTitle">Gym A plus ball mastery</h2>
       <p class="sub" id="mInfo"></p>
+      <div class="dplan" id="dPlan"></div>
       <div class="bar"><i id="pbar" style="width:0"></i></div>
       <div class="row"><button class="big" id="startGo">Start workout</button><span id="pcount"></span></div>
     </section>
@@ -241,6 +243,7 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
 {
 const BLOCKS={
  gymA:{name:'Gym A: strength (garage gym)',items:[['Warm-up','5 min: skipping rope, band walks, leg swings, lunges'],['Goblet squat','3 x 10'],['Push-ups','3 x 8 to 12'],['Reverse lunge','3 x 8 each leg'],['One-arm dumbbell row','3 x 10 each arm'],['Single-leg glute bridge','2 x 10 each leg'],['Plank and side plank','3 x 30 s, 2 x 20 s each side'],['Copenhagen plank','2 x 15 s each side']]},
+ core:{name:'Gym C: core and balance (garage gym, 15 min)',items:[['Dead bug','2 x 8 each side'],['Plank and side plank','2 x 30 s, 2 x 20 s each side'],['Copenhagen plank','2 x 15 s each side'],['Single-leg glute bridge','2 x 10 each leg'],['Single-leg calf raises','2 x 15 each']]},
  gymB:{name:'Gym B: power (garage gym)',items:[['Warm-up','5 min: skipping rope, band walks, leg swings, lunges'],['Squat jumps','3 x 5, soft landings'],['Skater bounds','3 x 5 each side'],['Dumbbell Romanian deadlift','3 x 10'],['Bench step-ups','3 x 8 each leg'],['Nordic hamstring lowers','2 x 4 to 6, slow'],['Single-leg calf raises','2 x 15 each'],['Dead bug','3 x 8 each side'],['Leg extension (optional)','2 x 12, slow, light weight']]},
  circ:{name:'Basement circuit: 9 stations (about 22 min)',items:[['Agility ladder','2 min, station 1: 4 patterns. Tape or cones until it comes'],['Turns','2 min, station 2: dribble to the cone, turn, burst away'],['Rebounder passes with a scan','2 min, station 3: pass, look back, touch away to a cone'],['Gate dribble','2 min, station 4: through all 4 gates, head up'],['Move and burst','2 min, station 5: a move at the red cone, then explode'],['Cone weave','2 min, station 6: right, left, outside, sole rolls'],['Box touches','2 min, station 7: toe taps, then touch each corner'],['Keep-ups','2 min, station 8: beat your best, below the waist'],['Hurdles','2 min, station 9: hops, side steps and quick feet over the mini hurdles']]},
  ball:{name:'Ball mastery (short routine)',items:[['Fast feet','3 min: toe taps, sole rolls, inside-inside, pull-push. Friday: 1 min skipping in the garage first'],['Cone weave','3 min: right, left, outside, sole rolls'],['Rebounder passes with a scan','4 min: look back, receive back foot, 20 each side'],['One-touch rebounder','3 rounds of 30 s'],['Turns','drag-back, inside hook, outside hook, Cruyff, 5 each foot'],['Keep-ups','3 min: beat your best, below the waist'],['Agility ladder','2 min: 4 patterns in the ladder lane. Tape or cones until it comes']]},
@@ -251,10 +254,13 @@ const BLOCKS={
  run:{name:'2 km run',items:[['2 km run','Time it, screenshot for the team chat']]},
  mob:{name:'Mobility',items:[['Stretch 10 min','Hip flexor, hamstring, groin, calf, quad, glute: 30 s each side']]}
 };
-const ORDER=['gymA','gymB','circ','ball','lite','reb','speed','team','run','mob'];
-const SHORT={gymA:'Gym A',gymB:'Gym B',circ:'Circuit',ball:'Ball mastery',lite:'Light circuit',reb:'Rebounder',speed:'Speed',team:'Team practice',run:'2 km run',mob:'Mobility'};
-const PLAN=[['team','lite'],['gymA','circ','mob'],['team','lite'],['team','lite'],['gymB','circ','mob'],['circ','reb','mob'],['speed','mob']];
-const PLANTXT=['Team practice, plus the 10 min light circuit','Gym A plus the basement circuit','Team practice, plus the 10 min light circuit','Team practice, plus the 10 min light circuit','Gym B plus the basement circuit','Basement circuit plus rebounder extras','Rest day for the circuit: game, or speed and agility'];
+const ORDER=['gymA','gymB','core','circ','ball','lite','reb','speed','team','run','mob'];
+const SHORT={gymA:'Gym A',gymB:'Gym B',core:'Gym C',circ:'Circuit',ball:'Ball mastery',lite:'Light circuit',reb:'Rebounder',speed:'Speed',team:'Team practice',run:'2 km run',mob:'Mobility'};
+const PLAN=[['core','team','lite'],['gymA','circ','mob'],['core','team','lite'],['core','team','lite'],['gymB','circ','mob'],['core','circ','reb','mob'],['speed','mob']];
+const GYMB=['gymA','gymB','core'],SOCB=['circ','ball','lite','reb','speed','team','run'];
+const GDESC={gymA:'Gym A: strength, about 45 min',gymB:'Gym B: power, about 45 min',core:'Gym C: core and balance, 15 min'};
+const SDESC={circ:'Basement circuit, 9 stations, 22 min',ball:'Ball mastery, 15 min',lite:'Light circuit, 10 min',reb:'Rebounder drills, 15 min',speed:'Speed and agility, 20 min',team:'Team practice',run:'2 km run'};
+const PLANTXT=['Short core gym, team practice, light circuit','Gym A plus the basement circuit','Short core gym, team practice, light circuit','Short core gym, team practice, light circuit','Gym B plus the basement circuit','Short core gym, basement circuit, rebounder','Game day: no gym. Speed and agility if there is no game'];
 const TESTS=[{k:'tt',n:'Toe taps in 30 s',l:[50,65,80]},{k:'wall',n:'One-touch passes in 30 s',l:[20,26,32]},{k:'ku',n:'Keep-ups (feet, thigh, chest)',l:[20,40,75]},{k:'wk',n:'Weak-foot keep-ups',l:[10,20,35]},{k:'weave',n:'Cone weave, seconds',l:[20,16,13],low:1}];
 
 const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
@@ -578,6 +584,11 @@ function renderToday(){
   $('mDay').textContent=sel===today?"Today's mission":pd(sel).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   $('mTitle').textContent=d.blocks.length?d.blocks.map(b=>SHORT[b]).join(' + '):'Rest day';
   $('mInfo').textContent=its.length?'About '+Math.max(10,Math.round(its.length*3.5/5)*5)+' minutes. '+PLANTXT[wd]+'.':PLANTXT[wd]+'.';
+  {const rec=PLAN[wd],g=d.blocks.find(b=>GYMB.includes(b)),gr=rec.find(b=>GYMB.includes(b)),soc=d.blocks.filter(b=>SOCB.includes(b));let h='';
+   if(g)h+=`<div><b>Gym</b><span>${GDESC[g]}</span></div>`;else if(gr)h+=`<div><b>Gym</b><span>${GDESC[gr]}</span><button data-add="${gr}">Add</button></div>`;else h+='<div><b>Gym</b><span>Rest day: no gym</span></div>';
+   h+=soc.length?`<div><b>Soccer</b><span>${soc.map(b=>SDESC[b]).join('<br>')}</span></div>`:'<div><b>Soccer</b><span>Pick one below: Circuit, Ball mastery or Rebounder</span></div>';
+   if(d.blocks.includes('mob'))h+='<div><b>Stretch</b><span>10 min at the end</span></div>';
+   $('dPlan').innerHTML=h}
   $('pbar').style.width=(its.length?dn/its.length*100:0)+'%';
   $('pcount').textContent=its.length?(dn===its.length?'All done. Great work!':dn+' of '+its.length+' done'):'Pick a session below if you want one.';
   $('startGo').hidden=!its.length||dn===its.length;
@@ -668,6 +679,7 @@ addEventListener('keydown',e=>{if($('goView').hidden)return;if(e.key==='Escape')
 
 /* events */
 $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;render()}});
+$('dPlan').addEventListener('click',e=>{const b=e.target.closest('button[data-add]');if(!b)return;edit(d=>{const x=b.dataset.add;if(!d.blocks.includes(x))d.blocks=ORDER.filter(y=>y===x||d.blocks.includes(y))})});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edit(d=>{const x=b.dataset.b;d.blocks=d.blocks.includes(x)?d.blocks.filter(y=>y!==x):ORDER.filter(y=>y===x||d.blocks.includes(y))})});
 $('blocks').addEventListener('click',e=>{const b=e.target.closest('.howb');if(!b)return;const id=b.dataset.h;openH.has(id)?openH.delete(id):openH.add(id);renderToday()});
 $('blocks').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;edit(d=>{d.done=e.target.checked?[...new Set([...d.done,id])]:d.done.filter(x=>x!==id)})});
