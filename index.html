@@ -229,6 +229,11 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
       <p><b>Android (Chrome):</b></p><ol class="howto"><li>Open this page in Chrome.</li><li>Tap the three dots at the top right.</li><li>Tap Add to Home screen, then Add.</li></ol>
     </section>
     <section>
+      <h2>Family sync</h2>
+      <p class="sub" id="famTxt">This phone isn't linked yet. Open the family link once on each phone, and they'll show the same ticks and scores.</p>
+      <div class="btns"><button class="btn" id="famCopy" hidden>Copy family link</button></div>
+    </section>
+    <section>
       <h2>Backup code</h2>
       <p class="sub" id="saveMode">Your progress saves on this phone. Copy a backup code now and then, and keep it in your notes. Paste it here on a new phone to get everything back.</p>
       <div class="btns"><button class="btn" id="copyBk">Copy backup code</button></div>
@@ -553,14 +558,35 @@ const BADGES=[
 
 function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let STORE_OK=false,SINCE=null;try{localStorage.setItem('htt-test','1');STORE_OK=localStorage.getItem('htt-test')==='1';SINCE=localStorage.getItem('htt-since');if(STORE_OK&&!SINCE){SINCE=new Date().toISOString();localStorage.setItem('htt-since',SINCE)}}catch(e){STORE_OK=false}
+const FB='https://dj-s-home-training-4a3da-default-rtdb.firebaseio.com/fam/';
+let FAM=null,famT={};
+try{const m=location.hash.match(/sync=([A-Za-z0-9]{24,64})/);if(m){localStorage.setItem('htt-sync',m[1]);history.replaceState(null,'',location.pathname+location.search)}FAM=localStorage.getItem('htt-sync')}catch(e){}
+function famMsg(ok){const s=document.getElementById('status');if(s)s.textContent=ok?'Synced with the family link. Ticks show on every linked phone.':'Could not sync right now. Saved on this phone, and it will sync when it can.'}
+function famReq(path,opt){return fetch(FB+FAM+path+'.json',opt).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
+function famPush(k){if(!FAM||!data[k])return;clearTimeout(famT[k]);famT[k]=setTimeout(()=>famReq('/days/'+k,{method:'PUT',body:JSON.stringify(data[k])}).then(()=>famMsg(true)).catch(()=>famMsg(false)),800)}
+function famPushProf(){if(!FAM)return;clearTimeout(famT._p);famT._p=setTimeout(()=>famReq('/profile',{method:'PUT',body:JSON.stringify(prof)}).catch(()=>{}),800)}
+const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
+function famPull(){if(!FAM)return Promise.resolve();return famReq('',{cache:'no-store'}).then(r=>{r=r||{};const rd=r.days||{};let ch=false;
+  Object.keys(rd).forEach(k=>{const R=rd[k],L=data[k];if(!R)return;
+    if(!L||(R.t||0)>(L.t||0)){data[k]=R;saveLocal('htt-'+k,R);ch=true}
+    else if((L.t||0)>(R.t||0))famPush(k);
+    else if(JSON.stringify(L)!==JSON.stringify(R)){const M={blocks:uni(L.blocks,R.blocks),done:uni(L.done,R.done),scores:Object.assign({},R.scores,L.scores),note:L.note||R.note||'',t:Date.now()};data[k]=M;saveLocal('htt-'+k,M);famPush(k);ch=true}});
+  Object.keys(data).forEach(k=>{if(data[k]&&!rd[k])famPush(k)});
+  const rp=r.profile;if(rp&&(rp.t||0)>(prof.t||0)){prof=Object.assign({},prof,rp);saveLocal('htt-profile',prof);ch=true}else if(prof&&(prof.name||prof.num||prof.pos)&&(!rp||(prof.t||0)>(rp.t||0)))famPushProf();
+  famMsg(true);if(ch)render()}).catch(()=>famMsg(false))}
+setTimeout(()=>{famPull();setInterval(()=>{if(document.visibilityState==='visible')famPull()},60000)},300);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')famPull()});
+function famSetup(){const t=document.getElementById('famTxt'),b=document.getElementById('famCopy');if(!t||!FAM)return;t.textContent='This phone is linked. Ticks, scores and the player card sync with every phone that opened the family link.';b.hidden=false;b.onclick=()=>{const u=location.origin+location.pathname+'#sync='+FAM;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Family link copied. Send it only to family.')).catch(()=>prompt('Copy this link',u))}}
+setTimeout(famSetup,0);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 function save(k){
-  saveLocal('htt-'+k,data[k]);
+  if(data[k])data[k].t=Date.now();
+  saveLocal('htt-'+k,data[k]);famPush(k);
   if(!ready||!cloud)return;
   clearTimeout(timers[k]);
   timers[k]=setTimeout(()=>{db.doc('days/'+k).set(data[k]).catch(()=>{$('status').textContent='Could not save to the cloud. Saved on this phone.'})},700);
 }
-function saveProf(){saveLocal('htt-profile',prof);if(cloud){clearTimeout(timers._p);timers._p=setTimeout(()=>{db.doc('meta/profile').set(JSON.parse(JSON.stringify(prof))).catch(()=>{})},700)}}
+function saveProf(){prof.t=Date.now();saveLocal('htt-profile',prof);famPushProf();if(cloud){clearTimeout(timers._p);timers._p=setTimeout(()=>{db.doc('meta/profile').set(JSON.parse(JSON.stringify(prof))).catch(()=>{})},700)}}
 function edit(fn,k){k=k||sel;const before=snapshotState();const d=JSON.parse(JSON.stringify(day(k)));fn(d);data[k]=d;save(k);render();celebrate(before)}
 function snapshotState(){return{badges:BADGES.filter(b=>b.t()).map(b=>b.k),rank:rankOf(xp())[0],full:full(day(sel))}}
 function rankOf(x){let r=RANKS[0],n=null;RANKS.forEach((q,i)=>{if(x>=q[1]){r=q;n=RANKS[i+1]||null}});return [r[0],r[1],n]}
