@@ -176,6 +176,13 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
       <div class="timer"><div class="clock" id="clock">30</div><button class="big" id="go">Start</button><button class="ghost" id="reset">Reset</button></div>
     </section>
     <section>
+      <h2>Cone weave test</h2>
+      <p class="sub">This one is timed with a stopwatch, not the 30 second timer. Here's an example run: 15 seconds, which is Silver.</p>
+      <figure class="anim" id="wvDemo"></figure>
+      <ol class="cues"><li>6 cones in a line, 1 m apart. Start line 1 m before the first cone.</li><li>Tap Start below (or someone says Go) and weave in and out of every cone.</li><li>Go round the last cone and weave all the way back.</li><li>Tap Stop when the ball crosses the start line. Missed a cone? Do that try again.</li><li>Best of 3 tries. Bronze 20 s, Silver 16 s, Gold 13 s. Lower is better.</li></ol>
+      <div class="timer"><div class="clock" id="wvClock">0.0</div><button class="big" id="wvGo">Start</button><button class="ghost" id="wvSave" hidden>Save time</button></div>
+    </section>
+    <section>
       <h2>Scores</h2>
       <p class="sub">Log any you tested today. Beat your best to earn XP.</p>
       <div class="tests" id="tests"></div>
@@ -704,6 +711,16 @@ $('restore').addEventListener('click',()=>{try{const t=$('bkIn').value.trim().re
 
 let tleft=30,tint=null,actx=null;
 function beep(f,ms){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.value=.2;o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+(function(){const W=16,xs=[80,120,160,200,240,280];
+ const path='M40 55L60 55Q80 5 100 55Q120 105 140 55Q160 5 180 55Q200 105 220 55Q240 5 260 55Q280 105 300 55Q318 55 300 55Q280 5 260 55Q240 105 220 55Q200 5 180 55Q160 105 140 55Q120 5 100 55Q80 105 60 55L40 55';
+ let clk='';for(let i=0;i<=15;i++){const a=(i/W).toFixed(4),b=((i+1)/W).toFixed(4);clk+=`<text x="300" y="20" text-anchor="end" font-size="16" font-weight="800" fill="var(--ink)" opacity="0">${i}${i==15?'.0 s  Silver!':' s'}<animate attributeName="opacity" values="0;1;0" keyTimes="0;${a};${b}" calcMode="discrete" dur="${W}s" repeatCount="indefinite"/></text>`}
+ const svg=`<svg viewBox="0 0 320 118" role="img" aria-label="Example cone weave test run, 15 seconds"><line x1="40" y1="30" x2="40" y2="80" stroke="var(--acc)" stroke-width="3"/><text x="40" y="96" text-anchor="middle" font-size="11" fill="var(--soft)">start</text><path d="${path}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="5 5" fill="none" opacity=".45"/>${xs.map(x=>cone(x,55)).join('')}<text x="20" y="20" font-size="12" fill="var(--soft)">stopwatch</text>${clk}<circle r="7" fill="#fff" stroke="#333" stroke-width="1.5"><animateMotion dur="${W}s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.9375;1" calcMode="linear" path="${path}"/></circle>${txt(160,114,'Down and back: 12 cone passes, small touches')}</svg>`;
+ const el=document.getElementById('wvDemo');if(el)el.innerHTML=RM?svg.replace(/<animate[^>]*>|<animateMotion[^>]*\/>/g,''):svg;
+ let t0=0,iv=null,last=null;const c=$('wvClock'),go=$('wvGo'),sv=$('wvSave');
+ go.addEventListener('click',()=>{if(iv){clearInterval(iv);iv=null;last=Math.round((performance.now()-t0)/100)/10;c.textContent=last.toFixed(1);c.classList.remove('go');go.textContent='Again';sv.hidden=false;beep(440,300);return}
+  t0=performance.now();sv.hidden=true;beep(880,150);go.textContent='Stop';c.classList.add('go');iv=setInterval(()=>{c.textContent=((performance.now()-t0)/1000).toFixed(1)},100)});
+ sv.addEventListener('click',()=>{const i=$('t-weave');if(!i||last==null)return;const keep=i.value===''||+i.value>last;if(keep){i.value=last;i.dispatchEvent(new Event('change',{bubbles:true}))}sv.hidden=true;toast&&toast(keep?'Saved '+last+' s':'Your best today is already faster')});
+})();
 function showT(){$('clock').textContent=tleft;$('clock').classList.toggle('go',!!tint)}
 $('go').addEventListener('click',()=>{if(tint){clearInterval(tint);tint=null;$('go').textContent='Start';showT();return}
   if(tleft<=0)tleft=30;beep(880,150);$('go').textContent='Pause';
