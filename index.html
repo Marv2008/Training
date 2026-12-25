@@ -142,7 +142,7 @@ textarea{width:100%;min-height:70px;font:inherit;font-size:16px;padding:10px;bor
 </head>
 <body>
 <header><div class="wrap">
-  <div class="player"><div class="jersey" id="pNum">#6</div><div><h1 id="pName">DJ</h1><p id="dateline">Home training</p></div></div>
+  <div class="player"><div class="jersey" id="pNum">9</div><div><h1 id="pName">My training</h1><p id="dateline">Home training</p></div></div>
   <div class="rank"><div class="top"><b id="rName">Rookie</b><span id="rNext"></span></div><div class="xpbar"><i id="xpbar" style="width:0"></i></div></div>
   <div class="stats">
     <div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
@@ -568,7 +568,8 @@ function famPushProf(){if(!FAM)return;clearTimeout(famT._p);famT._p=setTimeout((
 const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
 function famPull(){if(!FAM)return Promise.resolve();return famReq('',{cache:'no-store'}).then(r=>{r=r||{};const rd=r.days||{};let ch=false;
   Object.keys(rd).forEach(k=>{const R=rd[k],L=data[k];if(!R)return;
-    if(!L||(R.t||0)>(L.t||0)){data[k]=R;saveLocal('htt-'+k,R);ch=true}
+    if(L&&!L.t&&JSON.stringify(L)!==JSON.stringify(R)){const M={blocks:uni(R.blocks,L.blocks),done:uni(R.done,L.done),scores:Object.assign({},L.scores,R.scores),note:R.note||L.note||'',t:Date.now()};data[k]=M;saveLocal('htt-'+k,M);famPush(k);ch=true}
+    else if(!L||(R.t||0)>(L.t||0)){data[k]=R;saveLocal('htt-'+k,R);ch=true}
     else if((L.t||0)>(R.t||0))famPush(k);
     else if(JSON.stringify(L)!==JSON.stringify(R)){const M={blocks:uni(L.blocks,R.blocks),done:uni(L.done,R.done),scores:Object.assign({},R.scores,L.scores),note:L.note||R.note||'',t:Date.now()};data[k]=M;saveLocal('htt-'+k,M);famPush(k);ch=true}});
   Object.keys(data).forEach(k=>{if(data[k]&&!rd[k])famPush(k)});
@@ -601,10 +602,9 @@ function celebrate(b){
   if(now.full&&!b.full){toast('Session complete! +50 XP');confetti()}
 }
 
-const PLAYER={name:'DJ',num:'6'};
 function renderHeader(){
-  $('pName').textContent=prof.name||PLAYER.name;
-  $('pNum').textContent='#'+(prof.num||PLAYER.num);
+  $('pName').textContent=prof.name||'My training';
+  $('pNum').textContent=prof.num||'#';
   const s=pd(sel);
   $('dateline').textContent=(prof.pos?prof.pos+' · ':'')+s.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   const x=xp(),r=rankOf(x);
@@ -653,7 +653,7 @@ function weekMsg(){
   const n=weekCount(0),st=streak();const parts=[];
   TESTS.forEach(t=>{let b=null;const t0=pd(today),mon=new Date(t0);mon.setDate(t0.getDate()-((t0.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const v=data[ds(d)]?sv(data[ds(d)],t.k):null;if(v!=null&&(b==null||(t.low?v<b:v>b)))b=v}
     if(b!=null){const lv=level(t,b);parts.push(t.n.replace(' in 30 s','').replace(', seconds','')+': '+b+(lv>=0?' ('+LV[lv]+')':''))}});
-  return (prof.name||PLAYER.name)+"'s week\nTraining days: "+n+"\nStreak: "+st+' days\nRank: '+rankOf(xp())[0]+' ('+xp()+' XP)'+(parts.length?'\n'+parts.join('\n'):'');
+  return (prof.name||'Me')+"'s week\nTraining days: "+n+"\nStreak: "+st+' days\nRank: '+rankOf(xp())[0]+' ('+xp()+' XP)'+(parts.length?'\n'+parts.join('\n'):'');
 }
 function renderHist(){
   $('weekMsg').textContent=weekMsg();
@@ -663,8 +663,8 @@ function renderHist(){
 }
 const RD=[1,2,3,4,5,6,0];
 function renderMore(){
-  if(document.activeElement!==$('fName'))$('fName').value=prof.name||PLAYER.name;
-  if(document.activeElement!==$('fNum'))$('fNum').value=prof.num||PLAYER.num;
+  if(document.activeElement!==$('fName'))$('fName').value=prof.name||'';
+  if(document.activeElement!==$('fNum'))$('fNum').value=prof.num||'';
   $('fPos').value=prof.pos||'Midfielder';
   const r=prof.rem||{days:[1,4,5,6],time:'17:00',alarm:'15'};
   $('rDays').innerHTML=RD.map(i=>`<label><input type="checkbox" data-d="${i}" ${r.days.includes(i)?'checked':''}>${DAYS[i]}</label>`).join('');
