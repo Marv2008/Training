@@ -517,7 +517,7 @@ let sel=today,data={},prof={},db=null,timers={},ready=false,cloud=false;
 const LV=['Bronze','Silver','Gold'],LC=['b-bronze','b-silver','b-gold'];
 const RANKS=[['Rookie',0],['Prospect',300],['Starter',800],['Playmaker',1600],['Captain',3000],['Legend',5000]];
 
-function day(k){return data[k]||{blocks:PLAN[pd(k).getDay()].slice(),done:[],scores:{},note:''}}
+function day(k){if(data[k]&&(!Array.isArray(data[k].done)||!Array.isArray(data[k].blocks)))data[k]=normDay(data[k]);return data[k]||{blocks:PLAN[pd(k).getDay()].slice(),done:[],scores:{},note:''}}
 function items(d){const r=[];d.blocks.forEach(b=>BLOCKS[b].items.forEach((it,i)=>r.push({b,id:b+':'+i,it})));return r}
 function doneN(d){const ids=items(d).map(x=>x.id);return d.done.filter(x=>ids.includes(x)).length}
 function trained(d){return !!(d&&d.done&&d.done.length)}
@@ -567,9 +567,10 @@ function famMsg(ok){const s=document.getElementById('status');if(s)s.textContent
 function famReq(path,opt){return fetch(FB+FAM+path+'.json',opt).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
 function famPush(k){if(!FAM||!data[k])return;clearTimeout(famT[k]);famT[k]=setTimeout(()=>famReq('/days/'+k,{method:'PUT',body:JSON.stringify(data[k])}).then(()=>famMsg(true)).catch(()=>famMsg(false)),800)}
 function famPushProf(){if(!FAM)return;clearTimeout(famT._p);famT._p=setTimeout(()=>famReq('/profile',{method:'PUT',body:JSON.stringify(prof)}).catch(()=>{}),800)}
+const normDay=d=>{d=Object.assign({},d);d.blocks=Array.isArray(d.blocks)?d.blocks:[];d.done=Array.isArray(d.done)?d.done:[];d.scores=d.scores||{};d.note=d.note||'';return d};
 const uni=(a,b)=>[...new Set([...(a||[]),...(b||[])])];
 function famPull(){if(!FAM)return Promise.resolve();return famReq('',{cache:'no-store'}).then(r=>{r=r||{};const rd=r.days||{};let ch=false;
-  Object.keys(rd).forEach(k=>{const R=rd[k],L=data[k];if(!R)return;
+  Object.keys(rd).forEach(k=>{const R=rd[k]&&normDay(rd[k]),L=data[k];if(!R)return;
     if(L&&!L.t&&JSON.stringify(L)!==JSON.stringify(R)){const M={blocks:uni(R.blocks,L.blocks),done:uni(R.done,L.done),scores:Object.assign({},L.scores,R.scores),note:R.note||L.note||'',t:Date.now()};data[k]=M;saveLocal('htt-'+k,M);famPush(k);ch=true}
     else if(!L||(R.t||0)>(L.t||0)){data[k]=R;saveLocal('htt-'+k,R);ch=true}
     else if((L.t||0)>(R.t||0))famPush(k);
@@ -761,7 +762,7 @@ $('go').addEventListener('click',()=>{if(tint){clearInterval(tint);tint=null;$('
   tint=setInterval(()=>{tleft--;showT();if(tleft<=0){clearInterval(tint);tint=null;$('go').textContent='Start';beep(440,600);showT()}},1000);showT()});
 $('reset').addEventListener('click',()=>{clearInterval(tint);tint=null;tleft=30;$('go').textContent='Start';showT()});
 
-try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^htt-\d{4}-/.test(k))data[k.slice(4)]=JSON.parse(localStorage.getItem(k))}prof=JSON.parse(localStorage.getItem('htt-profile')||'{}')||{}}catch(e){}
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^htt-\d{4}-/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v)data[k.slice(4)]=normDay(v)}}prof=JSON.parse(localStorage.getItem('htt-profile')||'{}')||{}}catch(e){}
 render();
 if(!RM)requestAnimationFrame(rigLoop);
 function localMode(msg){ready=true;cloud=false;$('noSave').hidden=STORE_OK;const sd=SINCE?new Date(SINCE).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';$('status').textContent=msg||(STORE_OK?'Progress saves on this phone (saving here since '+sd+'). Make a backup code in Setup now and then.':'This browser is not saving progress. Use a backup code in Setup, or open the link in Chrome.')}
