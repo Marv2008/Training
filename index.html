@@ -46,7 +46,7 @@ section h2{font-size:21px;margin-bottom:4px}
 .mission{background:var(--ink);color:var(--bg);border:0}
 .mission .sub{color:inherit;opacity:.75}
 .mission h2{font-size:26px}
-.dplan{display:grid;gap:8px;margin-top:12px}.dplan>div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}.dplan b{min-width:62px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#ffb36b}.dplan span{flex:1;font-size:15px;line-height:1.3}.dplan button{background:#ff7a1a;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:700}
+.dplan{display:grid;gap:8px;margin-top:12px}.dplan>div{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}.dplan b{min-width:62px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#ffb36b}.dplan span{flex:1;font-size:15px;line-height:1.3}.dplan button.hon{background:#d6262e}.dplan button[data-hard]:not(.hon){background:transparent;border:1.5px solid #ff7a1a;color:#ffb36b}.dplan button{background:#ff7a1a;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-weight:700}
 .mission .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .big{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 22px;min-height:52px;font:700 18px Outfit,sans-serif}
 .ghost{background:transparent;border:1px solid var(--line);border-radius:12px;padding:0 16px;min-height:44px}
@@ -264,6 +264,10 @@ const BLOCKS={
 const ORDER=['gymA','gymB','core','circ','ball','lite','reb','speed','team','run','mob'];
 const SHORT={gymA:'Gym A',gymB:'Gym B',core:'Gym C',circ:'Circuit',ball:'Ball mastery',lite:'Light circuit',reb:'Rebounder',speed:'Speed',team:'Team practice',run:'2 km run',mob:'Mobility'};
 const PLAN=[['core','team','lite'],['gymA','circ','mob'],['core','team','lite'],['core','team','lite'],['gymB','circ','mob'],['core','circ','reb','mob'],['speed','mob']];
+const CIRC_N=BLOCKS.circ,CIRC_H={name:'Basement circuit, HARD MODE: 9 stations x 3 min (about 32 min)',items:[['Agility ladder','3 min, station 1: fastest feet, then dribble a ball back down the outside of the ladder'],['Turns','3 min, station 2: turn and sprint 5 m every time. Last minute weak foot only'],['Rebounder passes with a scan','3 min, station 3: one touch only, call the side out loud before the ball comes back'],['Gate dribble','3 min, station 4: count the gates you get in 1 minute, then beat it. Then weak foot only'],['Move and burst','3 min, station 5: two moves in a row at the red cone, then explode'],['Cone weave','3 min, station 6: timed runs, try to beat 16 s. Then weak foot only'],['Box touches','3 min, station 7: 45 s of toe taps as fast as you can, then corners with the weak foot'],['Keep-ups','3 min, station 8: weak foot only, then foot, thigh, foot, other foot'],['Hurdles','3 min, station 9: one-leg hops (each leg), then quick feet into a 3 m burst']]};
+let HARD=false;try{HARD=localStorage.getItem('htt-hard')==='1'}catch(e){}
+function setHard(v){HARD=v;BLOCKS.circ=v?CIRC_H:CIRC_N;try{localStorage.setItem('htt-hard',v?'1':'0')}catch(e){}}
+setHard(HARD);
 const GYMB=['gymA','gymB','core'],SOCB=['circ','ball','lite','reb','speed','team','run'];
 const GDESC={gymA:'Gym A: strength, about 45 min',gymB:'Gym B: power, about 45 min',core:'Gym C: core and balance, 15 min'};
 const SDESC={circ:'Basement circuit, 9 stations, 22 min',ball:'Ball mastery, 15 min',lite:'Light circuit, 10 min',reb:'Rebounder drills, 15 min',speed:'Speed and agility, 20 min',team:'Team practice',run:'2 km run'};
@@ -593,7 +597,7 @@ function renderToday(){
   $('mInfo').textContent=its.length?'About '+Math.max(10,Math.round(its.length*3.5/5)*5)+' minutes. '+PLANTXT[wd]+'.':PLANTXT[wd]+'.';
   {const rec=PLAN[wd],g=d.blocks.find(b=>GYMB.includes(b)),gr=rec.find(b=>GYMB.includes(b)),soc=d.blocks.filter(b=>SOCB.includes(b));let h='';
    if(g)h+=`<div><b>Gym</b><span>${GDESC[g]}</span></div>`;else if(gr)h+=`<div><b>Gym</b><span>${GDESC[gr]}</span><button data-add="${gr}">Add</button></div>`;else h+='<div><b>Gym</b><span>Rest day: no gym</span></div>';
-   h+=soc.length?`<div><b>Soccer</b><span>${soc.map(b=>SDESC[b]).join('<br>')}</span></div>`:'<div><b>Soccer</b><span>Pick one below: Circuit, Ball mastery or Rebounder</span></div>';
+   h+=soc.length?`<div><b>Soccer</b><span>${soc.map(b=>b==='circ'&&HARD?'Basement circuit, HARD MODE, 32 min':SDESC[b]).join('<br>')}</span>${soc.includes('circ')?`<button data-hard="1" class="${HARD?'hon':''}" aria-pressed="${HARD}">${HARD?'Hard: on':'Hard mode'}</button>`:''}</div>`:'<div><b>Soccer</b><span>Pick one below: Circuit, Ball mastery or Rebounder</span></div>';
    if(d.blocks.includes('mob'))h+='<div><b>Stretch</b><span>10 min at the end</span></div>';
    $('dPlan').innerHTML=h}
   $('pbar').style.width=(its.length?dn/its.length*100:0)+'%';
@@ -686,7 +690,7 @@ addEventListener('keydown',e=>{if($('goView').hidden)return;if(e.key==='Escape')
 
 /* events */
 $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;render()}});
-$('dPlan').addEventListener('click',e=>{const b=e.target.closest('button[data-add]');if(!b)return;edit(d=>{const x=b.dataset.add;if(!d.blocks.includes(x))d.blocks=ORDER.filter(y=>y===x||d.blocks.includes(y))})});
+$('dPlan').addEventListener('click',e=>{const hb=e.target.closest('button[data-hard]');if(hb){setHard(!HARD);render();if(typeof toast==='function')toast(HARD?'Hard mode on: 3 min stations, tougher drills':'Normal circuit');return}const b=e.target.closest('button[data-add]');if(!b)return;edit(d=>{const x=b.dataset.add;if(!d.blocks.includes(x))d.blocks=ORDER.filter(y=>y===x||d.blocks.includes(y))})});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edit(d=>{const x=b.dataset.b;d.blocks=d.blocks.includes(x)?d.blocks.filter(y=>y!==x):ORDER.filter(y=>y===x||d.blocks.includes(y))})});
 $('blocks').addEventListener('click',e=>{const b=e.target.closest('.howb');if(!b)return;const id=b.dataset.h;openH.has(id)?openH.delete(id):openH.add(id);renderToday()});
 $('blocks').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;edit(d=>{d.done=e.target.checked?[...new Set([...d.done,id])]:d.done.filter(x=>x!==id)})});
