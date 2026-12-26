@@ -87,6 +87,7 @@ It borrows two ideas from the unofficial [Nike-style DESIGN.md](https://www.shad
 | Choice | Shows on | What he gets |
 |---|---|---|
 | Game today | Every day | Game day, no gym |
+| Gym today | Saturday | Gym A, stretch |
 | Practice is cancelled | Practice days | Gym C, basement circuit |
 | Short on time | Every day | 15 minutes: a quick mix on Gym A and B days, Gym C on the other days |
 | Sore or tired | Every day | Stretch only, and "If something hurts, stop and tell Dad." |

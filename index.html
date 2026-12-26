@@ -329,6 +329,7 @@ setHard(HARD);
 /* plans change: the app sets the session, DJ only says what happened */
 const ALTS={
  game:{n:'Game today',g:()=>'No gym. Save your legs for the game.',on:()=>true,b:()=>['game']},
+ gym:{n:'Gym today',g:()=>'Gym A strength, then a stretch. About 55 minutes.',on:p=>p.includes('speed'),b:()=>['gymA','mob']},
  noteam:{n:'Practice is cancelled',g:()=>'Gym C, then the full basement circuit.',on:p=>p.includes('team'),b:()=>['core','circ']},
  short:{n:'Short on time',easy:1,g:p=>p.includes('team')?'Just Gym C before practice. 15 minutes.':p.includes('gymA')||p.includes('gymB')?'The best parts in 15 minutes.':'Just Gym C. 15 minutes.',on:()=>true,b:p=>p.includes('team')?['core','team']:p.includes('gymA')?['quickA']:p.includes('gymB')?['quickB']:['core']},
  sore:{n:'Sore or tired',easy:1,g:()=>'Stretching only. Rest helps you get stronger.',on:()=>true,b:()=>['mob']},
