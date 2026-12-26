@@ -11,7 +11,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Home training tracker</title>
-<meta name="claude:search" content="A phone-friendly, game-like tracker for a young soccer player's home training. Each day opens on a green pitch poster with an orange jersey and today's workout in big letters. It has tick lists with how-to clips and steps, a workout mode, a link for days when plans change, a timer and stopwatch, XP levels, badges, streaks and best scores. It can add weekly reminders to a calendar and keeps a backup code. Like a fitness or habit tracker app.">
+<meta name="claude:search" content="A phone-friendly, game-like tracker for a young soccer player's home training. Each day opens on a green pitch poster with an orange jersey and today's workout in big letters. It has tick lists with how-to figures and steps, a workout mode, a link for days when plans change, a timer and stopwatch, XP levels, badges, streaks and best scores. It can add weekly reminders to a calendar and keeps a backup code. Like a fitness or habit tracker app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -100,10 +100,6 @@ section h2{font-size:34px;line-height:1;margin-bottom:6px}
 .pick3 .on{background:var(--pick);color:var(--onpick)}
 .gbody .pick3 button:not(.on){background:var(--bg)}
 .anim{margin:0;background:var(--card);border-radius:12px;padding:8px}.anim svg{display:block;width:100%;max-height:230px}
-.clips{display:grid;gap:6px;margin:0}.clips.two{grid-template-columns:1fr 1fr}
-.clips figure{margin:0;background:#141821;border-radius:12px;overflow:hidden}
-.clips video{display:block;width:100%;max-height:340px;object-fit:cover;background:#141821}
-.clips figcaption{text-align:center;font-size:13px;font-weight:600;color:#fff;padding:4px 2px 6px}
 .real{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--soft)}
 .vid{display:flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 /* beat your best */
@@ -557,11 +553,6 @@ const RIGNUM=()=>(typeof prof!=='undefined'&&prof&&prof.num)||'';
 const rigStatic=id=>`<div class="poses"><figure>${`<svg viewBox="-160 -232 320 248" role="img" aria-label="Start position">${renderScene(EX[id],0)}</svg>`}<figcaption>Start</figcaption></figure><figure><svg viewBox="-160 -232 320 248" role="img" aria-label="Finish position">${renderScene(EX[id],0.5)}</svg><figcaption>Finish</figcaption></figure></div>`;
 
 const MAP3=new Set(['Cone weave','Turns','Touch away, then pass','5-10-5 shuttle','Gate dribble','Move and burst']);
-const CLIPS={'Goblet squat':[['clips/goblet-squat.mp4','Goblet squat']],'One-arm dumbbell row':[['clips/db-row.mp4','One-arm dumbbell row']],'Single-leg glute bridge':[['clips/glute-bridge.mp4','Single-leg glute bridge']],'Plank and side plank':[['clips/side-plank.mp4','Side plank']],'Copenhagen plank':[['clips/copenhagen.mp4','Copenhagen plank']],'Leg extension (optional)':[['clips/leg-extension.mp4','Leg extension']],'Warm-up':[['clips/rope.mp4','1. Skipping rope'],['clips/band-walk.mp4','2. Band walks'],['clips/leg-swings.mp4','3. Leg swings'],['clips/lunges.mp4','4. Lunges']]};
-const KEEPRIG=new Set(['Plank and side plank']);
-const clipHtml=c=>'<div class="clips'+(c.length>1?' two':'')+'">'+c.map(v=>`<figure><video class="clipv" src="${v[0]}" muted loop playsinline preload="metadata" ${RM?'controls':'autoplay'} aria-label="${v[1]} video"></video><figcaption>${v[1]}</figcaption></figure>`).join('')+'</div>';
-try{new MutationObserver(()=>playClips()).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
-function playClips(){if(RM)return;document.querySelectorAll('video.clipv').forEach(v=>{v.muted=true;const p=v.play();if(p&&p.catch)p.catch(()=>{})})}
 /* The 3D figure (figure.js). Without it, or without WebGL, howHtml draws the flat figures as before. */
 const pick3={};
 const demo3=name=>{try{return FIG.ok()&&FIG.demo(name)}catch(e){return null}};
@@ -571,15 +562,13 @@ function show3(){const f=($('goView').hidden?$('blocks'):$('gBody')).querySelect
 document.addEventListener('click',e=>{const b=e.target.closest('.pick3 button');if(!b)return;const f=b.closest('.fig3');pick3[f.dataset.fig]=+b.dataset.m;f.querySelectorAll('.pick3 button').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});show3()});
 function howHtml(name){const x=HOW[name];if(!x)return '';
  const three=demo3(name),steps='<ol class="cues">'+x.s.map(t=>`<li>${t}</li>`).join('')+'</ol>',real=()=>{const vv=VID[name]||[];return vv.length?'<p class="real">See a real player</p>'+vv.map(v=>`<a class="vid" href="${v[1]}" target="_blank" rel="noopener">${v[0]}</a>`).join(''):''};
- if(three)return fig3(name,three)+(MAP3.has(name)&&!RM?'<figure class="anim" style="margin-top:8px">'+ANIM[name]+'</figure>':'')+steps+(CLIPS[name]?clipHtml(CLIPS[name]):'')+real();
+ if(three)return fig3(name,three)+(MAP3.has(name)&&!RM?'<figure class="anim" style="margin-top:8px">'+ANIM[name]+'</figure>':'')+steps+real();
  let h='';
- const keep=KEEPRIG.has(name),rid=CLIPS[name]&&!keep?null:RIGMAP[name];
- if(CLIPS[name])h+=clipHtml(CLIPS[name]);
- if(CLIPS[name]&&!keep){}
- else if(rid)h+=RM?rigStatic(rid):`<figure class="anim rigbox">${rigSvg(rid,0)}</figure>`;
+ const rid=RIGMAP[name];
+ if(rid)h+=RM?rigStatic(rid):`<figure class="anim rigbox">${rigSvg(rid,0)}</figure>`;
  else if(x.p&&x.p.length>1&&!RM)h+=`<figure class="anim">${afig(x.p[0][0],x.p[1][0],x.p[0][1])}<figcaption>Start, finish, back to start</figcaption></figure>`;
  else if(x.p&&!rid)h+='<div class="poses">'+x.p.map((q,i)=>`<figure>${fig(q[0],q[1])}<figcaption>${x.p.length>1?(i?'Finish':'Start'):'Hold'}</figcaption></figure>`).join('')+'</div>';
- if(CLIPS[name]&&!keep){}else if(ANIM[name]&&!RM&&!rid)h+='<figure class="anim">'+ANIM[name]+'</figure>';
+ if(ANIM[name]&&!RM&&!rid)h+='<figure class="anim">'+ANIM[name]+'</figure>';
  else if(x.pic)h+='<div class="pic">'+PIC[x.pic]+'</div>';
  return h+steps+real()}
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];

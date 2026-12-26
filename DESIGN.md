@@ -102,7 +102,7 @@ After he picks, the link changes to the choice and Undo. Ticks he already made a
 
 **Exercise row.** 34px round tick on the left, name and sets in the middle, How on the right. Tapping the tick or the name marks it done. A finished tick is filled green. The text stays easy to read and is not crossed out.
 
-**How box.** Opens under its row, one at a time. The 3D figure first, then the floor drawing if the drill follows a path, up to 4 short steps, and any clip.
+**How box.** Opens under its row, one at a time. The 3D figure first, then the floor drawing if the drill follows a path, and up to 4 short steps. No video clips of DJ (removed December 2026).
 
 **3D figure.** `figure.js`, loaded before the page's own script. Orange-red on the body is the muscle that works, and the line under it says so. Green floor for ball and speed drills. An exercise with several parts gets a pill for each. `FIG.DEMO` at the end of the file says which figures each exercise shows, by its exact name, so change it when an exercise is renamed or added. Raise the number in `figure.js?v=1` in index.html after changing the file. Without WebGL the older flat figures show instead.
 
@@ -139,7 +139,7 @@ After he picks, the link changes to the choice and Undo. Ticks he already made a
 ## 9. When you change the app
 
 - Add new exercises at the END of a list, never in the middle. Ticks are saved by position, so moving items would mix up DJ's history.
-- Keep everything the app does today: How clips, family sync, scores, badges, backup code, reminders and Hard mode.
+- Keep everything the app does today: How steps, family sync, scores, badges, backup code, reminders and Hard mode.
 - Show the full time for the day by adding up its parts: Gym A or B 45, Gym C 15, circuit 22 (Hard 32), ball mastery 15, rebounder 15, light circuit 10, speed 20, stretch 10 minutes.
 - Check it at 360px and 390px wide, in light and dark, before it goes live.
 - DJ uses an iPhone and opens the app from a home screen icon made from the family link. Keep the web address and its ending as they are. Do not add a web app manifest, because it could open the app without the family link.
