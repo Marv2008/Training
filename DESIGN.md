@@ -86,9 +86,9 @@ It borrows two ideas from the unofficial [Nike-style DESIGN.md](https://www.shad
 
 | Choice | Shows on | What he gets |
 |---|---|---|
-| No game today | Saturday | Speed and agility, stretch |
+| Game today | Every day | Game day, no gym |
 | Practice is cancelled | Practice days | Gym C, basement circuit |
-| Short on time | Every day but Saturday | 15 minutes: a quick mix on Gym A and B days, Gym C on the other days |
+| Short on time | Every day | 15 minutes: a quick mix on Gym A and B days, Gym C on the other days |
 | Sore or tired | Every day | Stretch only, and "If something hurts, stop and tell Dad." |
 
 After he picks, the link changes to the choice and Undo. Ticks he already made are kept. The short and sore choices still count for the streak and 10 XP a tick, but not the 50 XP full session bonus. Picking exact parts by hand belongs in Setup, for a parent.
