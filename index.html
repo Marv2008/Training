@@ -321,16 +321,17 @@ const SHORT={gymA:'Gym A',gymB:'Gym B',core:'Gym C',circ:'Circuit',ball:'Ball ma
 const POSTER={team:'Practice',quickA:'Quick mix',quickB:'Quick mix'},PART={gymA:'Strength',gymB:'Power',core:'Core and balance',circ:'Basement circuit',speed:'Speed and agility'};
 const MINS={gymA:45,gymB:45,core:15,circ:22,ball:15,lite:10,reb:15,speed:20,mob:10,quickA:15,quickB:15};
 const mins=b=>b==='circ'&&HARD?32:MINS[b]||0;
-const PLAN=[['core','team','lite'],['gymA','circ','mob'],['core','team','lite'],['core','team','lite'],['gymB','circ','mob'],['core','circ','reb','mob'],['game']];
+const PLAN=[['core','team','lite'],['gymA','circ','mob'],['core','team','lite'],['core','team','lite'],['gymB','circ','mob'],['core','circ','reb','mob'],['speed','mob']];
 const CIRC_N=BLOCKS.circ,CIRC_H={name:'Basement circuit, HARD MODE: 9 stations x 3 min (about 32 min)',items:[['Agility ladder','3 min, station 1: fastest feet, then dribble a ball back down the outside of the ladder'],['Turns','3 min, station 2: turn and sprint 5 m every time. Last minute weak foot only'],['Rebounder passes with a scan','3 min, station 3: one touch only, call the side out loud before the ball comes back'],['Gate dribble','3 min, station 4: count the gates you get in 1 minute, then beat it. Then weak foot only'],['Move and burst','3 min, station 5: two moves in a row at the red cone, then explode'],['Cone weave','3 min, station 6: timed runs, try to beat 16 s. Then weak foot only'],['Box touches','3 min, station 7: 45 s of toe taps as fast as you can, then corners with the weak foot'],['Keep-ups','3 min, station 8: weak foot only, then foot, thigh, foot, other foot'],['Hurdles','3 min, station 9: one-leg hops (each leg), then quick feet into a 3 m burst']]};
 let HARD=false;try{HARD=localStorage.getItem('htt-hard')==='1'}catch(e){}
 function setHard(v){HARD=v;BLOCKS.circ=v?CIRC_H:CIRC_N;try{localStorage.setItem('htt-hard',v?'1':'0')}catch(e){}}
 setHard(HARD);
 /* plans change: the app sets the session, DJ only says what happened */
 const ALTS={
- nogame:{n:'No game today',g:()=>'Speed and agility, then a stretch.',on:p=>p.includes('game'),b:()=>['speed','mob']},
+ game:{n:'Game today',g:()=>'No gym. Save your legs for the game.',on:()=>true,b:()=>['game']},
+ gym:{n:'Gym today',g:()=>'Gym A strength, then a stretch. About 55 minutes.',on:p=>p.includes('speed'),b:()=>['gymA','mob']},
  noteam:{n:'Practice is cancelled',g:()=>'Gym C, then the full basement circuit.',on:p=>p.includes('team'),b:()=>['core','circ']},
- short:{n:'Short on time',easy:1,g:p=>p.includes('team')?'Just Gym C before practice. 15 minutes.':p.includes('gymA')||p.includes('gymB')?'The best parts in 15 minutes.':'Just Gym C. 15 minutes.',on:p=>!p.includes('game'),b:p=>p.includes('team')?['core','team']:p.includes('gymA')?['quickA']:p.includes('gymB')?['quickB']:['core']},
+ short:{n:'Short on time',easy:1,g:p=>p.includes('team')?'Just Gym C before practice. 15 minutes.':p.includes('gymA')||p.includes('gymB')?'The best parts in 15 minutes.':'Just Gym C. 15 minutes.',on:()=>true,b:p=>p.includes('team')?['core','team']:p.includes('gymA')?['quickA']:p.includes('gymB')?['quickB']:['core']},
  sore:{n:'Sore or tired',easy:1,g:()=>'Stretching only. Rest helps you get stronger.',on:()=>true,b:()=>['mob']},
  own:{n:'Picked by hand',on:()=>false}
 };
@@ -574,7 +575,9 @@ let sel=today,data={},prof={},db=null,timers={},ready=false,cloud=false;
 const LV=['Bronze','Silver','Gold'],LC=['b-bronze','b-silver','b-gold'];
 const RANKS=[['Rookie',0],['Prospect',300],['Starter',800],['Playmaker',1600],['Captain',3000],['Legend',5000]];
 
-function day(k){if(data[k]&&(!Array.isArray(data[k].done)||!Array.isArray(data[k].blocks)))data[k]=normDay(data[k]);return data[k]||{blocks:PLAN[pd(k).getDay()].slice(),done:[],scores:{},note:''}}
+/* Saturdays used to be saved as game day by default: until something is ticked, today and later follow the new plan */
+const oldGame=(k,d)=>k>=today&&!d.alt&&!d.done.length&&d.blocks.join()==='game'&&!planOf(k).includes('game');
+function day(k){if(data[k]&&(!Array.isArray(data[k].done)||!Array.isArray(data[k].blocks)))data[k]=normDay(data[k]);const d=data[k];if(d&&oldGame(k,d))return Object.assign({},d,{blocks:planOf(k).slice()});return d||{blocks:planOf(k).slice(),done:[],scores:{},note:''}}
 function items(d){const r=[];d.blocks.forEach(b=>BLOCKS[b]&&BLOCKS[b].items.forEach((it,i)=>r.push({b,id:b+':'+i,it})));return r}
 function doneN(d){const ids=items(d).map(x=>x.id);return d.done.filter(x=>ids.includes(x)).length}
 function trained(d){return !!(d&&d.done&&d.done.length)}
@@ -699,7 +702,7 @@ function renderToday(){
   const sx=$('parts').scrollLeft;
   $('parts').innerHTML=bl.map(b=>{const n=BLOCKS[b].items.length;return `<button data-p="${b}" class="${b===part?'on':''}" aria-pressed="${b===part}">${POSTER[b]||SHORT[b]} ${n-left(b)}/${n}</button>`}).join('');
   $('parts').scrollLeft=sx;$('list').hidden=!bl.length;
-  $('blocks').innerHTML=!part?'':`<div class="head"><h2>${PART[part]||SHORT[part]}</h2>${part==='circ'?`<button class="line" data-hard="1" aria-pressed="${HARD}">${HARD?'Hard mode on':'Hard mode'}</button>`:''}</div><p class="info">${mins(part)?mins(part)+' minutes. ':''}${left(part)?left(part)+' left to do':'All done'}</p>`+(d.alt==='sore'?`<p class="tell">If something hurts, stop and tell Dad.${p.includes('team')?' Talk to him before practice too.':p.includes('game')?' Talk to him before the game too.':''}</p>`:'')+BLOCKS[part].items.map((it,i)=>{const id=part+':'+i;const op=openH.has(id);return `<div class="item"><label><input type="checkbox" data-id="${id}" ${d.done.includes(id)?'checked':''}><span>${it[0]}<small>${it[1]}</small></span></label>${HOW[it[0]]?`<button class="howb" data-h="${id}" aria-expanded="${op}" aria-label="${op?'Hide':'How to do'} ${it[0]}">${op?'Hide':'How'}</button>`:''}</div>${op?`<div class="howbox">${howHtml(it[0])}</div>`:''}`}).join('');
+  $('blocks').innerHTML=!part?'':`<div class="head"><h2>${PART[part]||SHORT[part]}</h2>${part==='circ'?`<button class="line" data-hard="1" aria-pressed="${HARD}">${HARD?'Hard mode on':'Hard mode'}</button>`:''}</div><p class="info">${mins(part)?mins(part)+' minutes. ':''}${left(part)?left(part)+' left to do':'All done'}</p>`+(d.alt==='sore'?`<p class="tell">If something hurts, stop and tell Dad.${p.includes('team')?' Talk to him before practice too.':''}</p>`:'')+BLOCKS[part].items.map((it,i)=>{const id=part+':'+i;const op=openH.has(id);return `<div class="item"><label><input type="checkbox" data-id="${id}" ${d.done.includes(id)?'checked':''}><span>${it[0]}<small>${it[1]}</small></span></label>${HOW[it[0]]?`<button class="howb" data-h="${id}" aria-expanded="${op}" aria-label="${op?'Hide':'How to do'} ${it[0]}">${op?'Hide':'How'}</button>`:''}</div>${op?`<div class="howbox">${howHtml(it[0])}</div>`:''}`}).join('');
   if(!$('tests').contains(document.activeElement))$('tests').innerHTML=TESTS.map(t=>{const v=sv(d,t.k);const lv=level(t,v);const b=best(t,null);
     return `<div class="test"><label for="t-${t.k}">${t.n}</label><input id="t-${t.k}" data-t="${t.k}" type="number" inputmode="${t.low?'decimal':'numeric'}" step="any" min="0" placeholder="0" value="${v==null?'':v}"><div class="lv">${lv>=0?`<span class="badge ${LC[lv]}">${LV[lv]}</span>`:''}${b==null?'':'Best '+b+'. '}Bronze ${t.l[0]}, silver ${t.l[1]}, gold ${t.l[2]}</div></div>`}).join('');
   if(document.activeElement!==$('note'))$('note').value=d.note||'';
