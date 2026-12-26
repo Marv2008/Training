@@ -102,7 +102,9 @@ After he picks, the link changes to the choice and Undo. Ticks he already made a
 
 **Exercise row.** 34px round tick on the left, name and sets in the middle, How on the right. Tapping the tick or the name marks it done. A finished tick is filled green. The text stays easy to read and is not crossed out.
 
-**How box.** Opens under its row, one at a time. Clip or drawing first, then up to 4 short steps.
+**How box.** Opens under its row, one at a time. The 3D figure first, then the floor drawing if the drill follows a path, up to 4 short steps, and any clip.
+
+**3D figure.** `figure.js`, loaded before the page's own script. Orange-red on the body is the muscle that works, and the line under it says so. Green floor for ball and speed drills. An exercise with several parts gets a pill for each. `FIG.DEMO` at the end of the file says which figures each exercise shows, by its exact name, so change it when an exercise is renamed or added. Raise the number in `figure.js?v=1` in index.html after changing the file. Without WebGL the older flat figures show instead.
 
 **Beat your best.** Black band, giant clock, orange Start pill. The timer and the stopwatch share the same clock. Scores go underneath with the bronze, silver and gold targets next to each one.
 
