@@ -33,7 +33,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);backgrou
 header{color:#fff;background:#272729;padding-top:var(--top)}
 .who{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 16px;background:#000;font-size:14px}
 .who span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.who span:last-child{flex:none;color:#ccc}
-#hero{text-align:center}
+/* the hero fills the screen between the black line (44px) and the bottom menu (67px), and the jersey takes the height that is left.
+   svh is the height with the browser's address bar showing */
+#hero{display:flex;flex-direction:column;min-height:min(calc(100svh - 111px - var(--top) - var(--bot)),760px);text-align:center}
 #mDay{margin:0 16px 8px;font-size:15px;color:#fff}
 #mTitle{margin:0 16px;font-size:40px;line-height:1.1}#mTitle span{display:block}
 #mInfo{margin:10px 16px 0;font-size:19px;line-height:1.35;color:#fff;text-wrap:balance}
@@ -43,11 +45,24 @@ header{color:#fff;background:#272729;padding-top:var(--top)}
 .diff{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:12px 16px 0;font-size:15px}
 .diff button{border:1px solid #fff;background:none;color:#fff}
 .pitch :focus-visible{outline-color:#fff}
-.pitch{margin-top:4px;padding-top:14px;overflow:hidden;background:repeating-linear-gradient(90deg,#14713f 0 16.667%,#0f5c33 0 33.334%)}
-.kit{position:relative;height:250px;margin-top:12px}
-.field0{position:absolute;inset:0;width:100%;height:100%}
-.shirt{position:absolute;left:50%;top:22px;width:206px;height:206px;margin-left:-103px;filter:drop-shadow(3px 5px 15px rgba(0,0,0,.22))}
+.pitch{flex:1;display:flex;flex-direction:column;align-items:center;margin-top:4px;padding-top:14px;overflow:hidden;background:repeating-linear-gradient(90deg,#14713f 0 16.667%,#0f5c33 0 33.334%)}
+.kit{position:relative;flex:1 0 100px;align-self:stretch;margin-top:12px}
+.kit::before{content:"";position:absolute;inset:50% 0 auto;border-top:3px solid rgba(255,255,255,.34)}
+.kit::after{content:"";position:absolute;left:50%;top:50%;height:calc(100% - 16px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.34);border-radius:50%}
+.shirt{position:absolute;z-index:1;inset:0;width:100%;height:82%;margin:auto;filter:drop-shadow(3px 5px 15px rgba(0,0,0,.22))}
 .shirt text{font:700 74px var(--poster);fill:#fff}
+/* short screens, or a browser with its bars showing: the jersey moves beside the words */
+@media(max-height:739px){
+.pitch{display:grid;grid-template:auto auto auto auto auto/auto minmax(96px,1fr);align-content:space-evenly;justify-items:stretch;gap:0 12px;padding:10px 16px;text-align:left}
+#mDay,#mTitle,#mInfo{margin:0}#mDay{align-self:end}
+#mTitle{align-self:start;font-size:34px}
+#mInfo{grid-column:1/-1;margin-top:8px;font-size:17px}
+.kit{grid-area:1/2/3/3;margin:0;min-height:130px}.kit::before{display:none}
+.kit::after{height:auto;width:min(100%,190px)}.shirt{height:min(100%,170px);width:88%}
+.start,.diff{grid-column:1/-1}.start{justify-content:center;margin-top:12px}
+.diff{margin:10px 0 0}.diff button{flex:1}
+}
+@media(max-height:739px) and (max-width:359px){#mTitle{font-size:29px}}
 #mini{padding:32px 16px;font-size:40px;line-height:1.1;text-align:center}
 /* week (on the dark hero, so its colors do not follow the theme) and rank */
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:12px 12px 0}
@@ -205,7 +220,6 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
       <button class="start" id="startGo"><span id="startTxt">Start workout</span><span id="pcount"></span></button>
       <div class="diff"><span id="altName" hidden></span><button id="altGo">Something different today?</button></div>
       <div class="kit">
-      <svg class="field0" aria-hidden="true" viewBox="0 0 390 250" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3"><circle cx="195" cy="125" r="112"/><path d="M0 125H390"/></g></svg>
       <svg class="shirt" id="shirt" role="img" viewBox="0 0 150 150"><path d="M22 142H132L128 148H28z" fill="#0a3f23"/><path d="M50 10L18 26L4 62L30 72L36 60V140H114V60L120 72L146 62L132 26L100 10C92 24 58 24 50 10z" fill="#ff7a1a"/><path d="M114 60L120 72L146 62L132 26L116 18C110 40 108 90 100 140H114z" fill="#e2600a"/><path d="M50 10C58 24 92 24 100 10L94 7C86 16 64 16 56 7z" fill="#fff"/><path d="M4 62L30 72L32.500 66L7 56zM146 62L120 72L117.500 66L143 56z" fill="#fff"/><text id="pNum" x="75" y="112" text-anchor="middle">#</text></svg>
       </div>
     </div>

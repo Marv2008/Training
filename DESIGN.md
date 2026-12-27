@@ -57,7 +57,7 @@ One font: the iPhone's own, and Inter on other phones. `inter.woff2` sits beside
 
 ## 5. Parts
 
-**Hero.** Black top line with the name and streak. Then the week strip on dark. Then one card on the green pitch, centered: day, today's session, total time, the main button and the second choice. The orange jersey sits under the buttons in the same card, with no line or change of background between them. Words are white, and the main button has a white edge so it stands out on the green.
+**Hero.** Black top line with the name and streak. Then the week strip on dark. Then one card on the green pitch, centered: day, today's session, total time, the main button and the second choice. The orange jersey sits in the same card, with no line or change of background between them. Words are white, and the main button has a white edge so it stands out on the green. Everything from the dates to the whole jersey fits on one screen without scrolling: the jersey sits under the buttons and takes the height that is left, and on screens shorter than 740px (or with the browser bars showing) it moves beside the words.
 
 **Main button.** Blue pill, white text, with the progress beside the words ("3 of 18"). It says Start workout, then Keep going, then All done. Great work! Only one per area.
 
