@@ -29,20 +29,22 @@ button:active,.btn:active{transform:scale(.95)}
 .wrap{max-width:480px;margin:0 auto;background:var(--card);padding-bottom:calc(76px + var(--bot))}
 /* keeps the iPhone clock readable while scrolling */
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);background:#000;z-index:45}
-/* top line, then the hero tile: the dates, words, two buttons, and the jersey on the pitch as the picture */
+/* top line, then the hero tile: the dates, then one card on the pitch with the words, two buttons and the jersey */
 header{color:#fff;background:#272729;padding-top:var(--top)}
 .who{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 16px;background:#000;font-size:14px}
 .who span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.who span:last-child{flex:none;color:#ccc}
 #hero{text-align:center}
-#mDay{margin:16px 16px 8px;font-size:15px;color:#ccc}
+#mDay{margin:0 16px 8px;font-size:15px;color:#fff}
 #mTitle{margin:0 16px;font-size:40px;line-height:1.1}#mTitle span{display:block}
-#mInfo{margin:10px 16px 0;font-size:19px;line-height:1.35;color:#ccc;text-wrap:balance}
+#mInfo{margin:10px 16px 0;font-size:19px;line-height:1.35;color:#fff;text-wrap:balance}
 .start,.diff button{min-height:48px;padding:0 22px;border-radius:999px;font-size:17px}
-.start{display:inline-flex;align-items:center;gap:10px;margin-top:22px;border:0;background:#0071e3;color:#fff}
+.start{display:inline-flex;align-items:center;gap:10px;margin-top:22px;border:2px solid #fff;background:#0071e3;color:#fff}
 .start span:last-child{font-size:15px}
 .diff{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:12px 16px 0;font-size:15px}
-.diff button{border:1px solid #2997ff;background:none;color:#2997ff}
-.pitch{position:relative;height:250px;margin-top:32px;overflow:hidden;background:#0f5c33}
+.diff button{border:1px solid #fff;background:none;color:#fff}
+.pitch :focus-visible{outline-color:#fff}
+.pitch{margin-top:4px;padding-top:14px;overflow:hidden;background:repeating-linear-gradient(90deg,#14713f 0 16.667%,#0f5c33 0 33.334%)}
+.kit{position:relative;height:250px;margin-top:12px}
 .field0{position:absolute;inset:0;width:100%;height:100%}
 .shirt{position:absolute;left:50%;top:22px;width:206px;height:206px;margin-left:-103px;filter:drop-shadow(3px 5px 15px rgba(0,0,0,.22))}
 .shirt text{font:700 74px var(--poster);fill:#fff}
@@ -196,14 +198,16 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
   <div class="who"><span id="pName">My training</span><span id="sStreak"></span></div>
   <div id="hero">
     <div class="week" id="week"></div>
-    <p id="mDay"></p>
-    <h1 id="mTitle"></h1>
-    <p id="mInfo"></p>
-    <button class="start" id="startGo"><span id="startTxt">Start workout</span><span id="pcount"></span></button>
-    <div class="diff"><span id="altName" hidden></span><button id="altGo">Something different today?</button></div>
     <div class="pitch">
-      <svg class="field0" aria-hidden="true" viewBox="0 0 390 250" preserveAspectRatio="xMidYMid slice"><path d="M0 0H65V250H0zM130 0H195V250H130zM260 0H325V250H260z" fill="#14713f"/><g fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3"><circle cx="195" cy="125" r="112"/><path d="M0 125H390"/></g></svg>
+      <p id="mDay"></p>
+      <h1 id="mTitle"></h1>
+      <p id="mInfo"></p>
+      <button class="start" id="startGo"><span id="startTxt">Start workout</span><span id="pcount"></span></button>
+      <div class="diff"><span id="altName" hidden></span><button id="altGo">Something different today?</button></div>
+      <div class="kit">
+      <svg class="field0" aria-hidden="true" viewBox="0 0 390 250" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3"><circle cx="195" cy="125" r="112"/><path d="M0 125H390"/></g></svg>
       <svg class="shirt" id="shirt" role="img" viewBox="0 0 150 150"><path d="M22 142H132L128 148H28z" fill="#0a3f23"/><path d="M50 10L18 26L4 62L30 72L36 60V140H114V60L120 72L146 62L132 26L100 10C92 24 58 24 50 10z" fill="#ff7a1a"/><path d="M114 60L120 72L146 62L132 26L116 18C110 40 108 90 100 140H114z" fill="#e2600a"/><path d="M50 10C58 24 92 24 100 10L94 7C86 16 64 16 56 7z" fill="#fff"/><path d="M4 62L30 72L32.500 66L7 56zM146 62L120 72L117.500 66L143 56z" fill="#fff"/><text id="pNum" x="75" y="112" text-anchor="middle">#</text></svg>
+      </div>
     </div>
   </div>
   <h1 id="mini" hidden></h1>

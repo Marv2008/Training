@@ -26,8 +26,8 @@ It shares one quiet look with the family's other two apps: full-width tiles, one
 | `--acc`, `--pick`, `--go` | `#0066cc` | `#0071e3` | Main button, selected, ticked, XP bar |
 | `--link` | `#0066cc` | `#2997ff` | Links, outlined buttons, current tab |
 
-- The hero and Beat your best are always `#272729` with white text. The top line is black.
-- Pitch `#14713f` and `#0f5c33`, jersey `#ff7a1a`: only in the picture. Gold `#d9a400`, silver `#8a97a3`, bronze `#b0703a`: medals only.
+- The week strip and Beat your best are always `#272729` with white text. The top line is black.
+- Pitch `#14713f` and `#0f5c33`, jersey `#ff7a1a`: only in the hero card. Gold `#d9a400`, silver `#8a97a3`, bronze `#b0703a`: medals only.
 - Blue means "you can tap this" or "done". No second button color. White text on blue.
 - No gradients. No shadows, except the soft one under the jersey.
 
@@ -57,11 +57,11 @@ One font: the iPhone's own, and Inter on other phones. `inter.woff2` sits beside
 
 ## 5. Parts
 
-**Hero.** Black top line with the name and streak. Then a dark tile, centered: the week strip first, then day, today's session, total time, the main button and the second choice. The orange jersey on the green pitch sits underneath as the picture.
+**Hero.** Black top line with the name and streak. Then the week strip on dark. Then one card on the green pitch, centered: day, today's session, total time, the main button and the second choice. The orange jersey sits under the buttons in the same card, with no line or change of background between them. Words are white, and the main button has a white edge so it stands out on the green.
 
 **Main button.** Blue pill, white text, with the progress beside the words ("3 of 18"). It says Start workout, then Keep going, then All done. Great work! Only one per area.
 
-**Outline pill.** 1px blue border, no fill, for a second choice such as Hard mode or Stopwatch. Hard mode fills in when it is on.
+**Outline pill.** 1px blue border (white on the pitch), no fill, for a second choice such as Hard mode or Stopwatch. Hard mode fills in when it is on.
 
 **Something different today?** The app picks the workout; DJ does not have to plan. One outlined pill sits under the main button. It opens a sheet from the bottom with only the choices that fit that day:
 
