@@ -33,7 +33,7 @@ It shares one quiet look with the family's other two apps: full-width tiles, one
 
 ## 3. Type
 
-One font: the iPhone's own, and Inter on other phones. Weights 400 and 600. Sentence case everywhere, headlines slightly tight.
+One font: the iPhone's own, and Inter on other phones. `inter.woff2` sits beside index.html, and iPhones never download it. Weights 400 and 600. Sentence case everywhere, headlines slightly tight.
 
 | Style | Size / line height | Use |
 |---|---|---|
@@ -85,7 +85,7 @@ After he picks, the link changes to the choice and Undo. Ticks he already made a
 
 **How box.** Opens under its row, one at a time. The 3D figure first, then the floor drawing if the drill follows a path, and up to 4 short steps. No video clips of DJ (removed December 2026).
 
-**3D figure.** `figure.js`, loaded before the page's own script. Orange-red on the body is the muscle that works, and the line under it says so. Green floor for ball and speed drills. An exercise with several parts gets a pill for each. `FIG.DEMO` at the end of the file says which figures each exercise shows, by its exact name, so change it when an exercise is renamed or added. Raise the number in `figure.js?v=1` in index.html after changing the file. Without WebGL the older flat figures show instead.
+**3D figure.** `figure.js`, loaded before the page's own script. Orange-red on the body is the muscle that works, and the line under it says so. Green floor for ball and speed drills. An exercise with several parts gets a pill for each. `FIG.DEMO` at the end of the file says which figures each exercise shows, by its exact name, so change it when an exercise is renamed or added. Raise the number in `figure.js?v=2` in index.html after changing the file. Without WebGL the older flat figures show instead.
 
 **Beat your best.** Dark tile, giant clock, blue Start pill. The timer and the stopwatch share the same clock. Scores go underneath with the bronze, silver and gold targets next to each one.
 

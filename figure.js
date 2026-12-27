@@ -3,23 +3,36 @@
    knees and elbows are worked out from fixed bone lengths, so a foot or hand that is planted stays planted. */
 const FIG=(()=>{
 const A=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],D=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],M=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
- X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),U=a=>M(a,1/(len(a)||1)),mix=(a,b,t)=>A(M(a,1-t),M(b,t));
+ X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]),U=a=>M(a,1/(len(a)||1)),mix=(a,b,t)=>A(M(a,1-t),M(b,t));
 const sin=d=>Math.sin(d*Math.PI/180),cos=d=>Math.cos(d*Math.PI/180),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>.5-.5*Math.cos(Math.PI*clamp(t)),step=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v);},lerp=(a,b,t)=>a+(b-a)*t;
 const LEN={thigh:.43,shin:.43,arm:.29,fore:.30,spine:.50,hip:.09,sho:.185};
 const BODY=[.80,.80,.78],SHORT=[.27,.28,.30],SHOE=[.95,.95,.94],WORK=[1,.33,.19],IRON=[.36,.37,.40],STEEL=[.66,.68,.71],PAD=[.30,.31,.34],FRAME=[.44,.45,.49],FLOOR=[.13,.15,.19],TURF=[.09,.27,.16],BACK=[.078,.094,.129];
 
 /* mesh */
-let V=[],I=[];
+let V=[],I=[],VB=new Float32Array(0),IB=new Uint16Array(0);
 const vert=(p,n,c)=>{V.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2]);return V.length/9-1;};
 // rings: {c centre, u, v axes, a, b radii}. col(i, cos, sin) gives the colour, cos=1 on the u side.
+// This runs about 7,000 times a frame, so it works on plain numbers and keeps its scratch space instead of making small arrays.
+const circles={},circle=N=>circles[N]||(circles[N]=Array.from({length:N},(_,j)=>[Math.cos(2*Math.PI*j/N),Math.sin(2*Math.PI*j/N)]));
+let P=new Float64Array(6000);
 function loft(R,col,N=18){
-  const P=R.map(r=>Array.from({length:N},(_,j)=>{const t=2*Math.PI*j/N;return A(r.c,A(M(r.u,r.a*Math.cos(t)),M(r.v,r.b*Math.sin(t))));}));
-  const base=V.length/9,ax=U(D(R[R.length-1].c,R[0].c));
-  P.forEach((q,i)=>q.forEach((p,j)=>{
-    const along=D(P[Math.min(i+1,P.length-1)][j],P[Math.max(i-1,0)][j]),round=D(q[(j+1)%N],q[(j+N-1)%N]);let n=X(round,along);
-    if(i===0)n=M(ax,-1);else if(i===P.length-1)n=ax;else if(dot(n,D(p,R[i].c))<0)n=M(n,-1);
-    const t=2*Math.PI*j/N;vert(p,U(n),col(i,Math.cos(t),Math.sin(t)));}));
-  for(let i=0;i<P.length-1;i++)for(let j=0;j<N;j++){const a=base+i*N+j,b=base+i*N+(j+1)%N;I.push(a,b,a+N,b,b+N,a+N);}
+  const K=R.length,T=circle(N),base=V.length/9,ax=U(D(R[K-1].c,R[0].c));if(P.length<K*N*3)P=new Float64Array(K*N*3);
+  let k=0;
+  for(let i=0;i<K;i++){const {c,u,v,a,b}=R[i];for(let j=0;j<N;j++){const x=a*T[j][0],y=b*T[j][1];P[k++]=c[0]+(u[0]*x+v[0]*y);P[k++]=c[1]+(u[1]*x+v[1]*y);P[k++]=c[2]+(u[2]*x+v[2]*y);}}
+  for(let i=0;i<K;i++){
+    const c=R[i].c,row=i*N*3,up=Math.min(i+1,K-1)*N*3,dn=Math.max(i-1,0)*N*3,s=i===0?-1:1;
+    for(let j=0;j<N;j++){
+      const q=j*3,p=row+q,l=row+(j+1)%N*3,m=row+(j+N-1)%N*3,px=P[p],py=P[p+1],pz=P[p+2];let nx,ny,nz;
+      if(i===0||i===K-1){nx=ax[0]*s;ny=ax[1]*s;nz=ax[2]*s;} // the two ends face along the shape
+      else{
+        const ex=P[up+q]-P[dn+q],ey=P[up+q+1]-P[dn+q+1],ez=P[up+q+2]-P[dn+q+2],fx=P[l]-P[m],fy=P[l+1]-P[m+1],fz=P[l+2]-P[m+2];
+        nx=fy*ez-fz*ey;ny=fz*ex-fx*ez;nz=fx*ey-fy*ex;
+        const g=(nx*(px-c[0])+ny*(py-c[1])+nz*(pz-c[2])<0?-1:1)/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);nx*=g;ny*=g;nz*=g; // always outwards
+      }
+      const h=col(i,T[j][0],T[j][1]);V.push(px,py,pz,nx,ny,nz,h[0],h[1],h[2]);
+    }
+  }
+  for(let i=0;i<K-1;i++)for(let j=0;j<N;j++){const a=base+i*N+j,b=base+i*N+(j+1)%N;I.push(a,b,a+N,b,b+N,a+N);}
 }
 const flat=c=>()=>c;
 const capT=[[-1,.02],[-.92,.39],[-.7,.71],[-.38,.92]]; // a rounded end
@@ -130,7 +143,7 @@ function paint(u,side){
   const o=V.length/9,c=[0,0,0];let lo=9,hi=-9,l2=9,h2=-9;for(let i=0;i<V.length;i+=9){lo=Math.min(lo,V[i]);hi=Math.max(hi,V[i]);l2=Math.min(l2,V[i+2]);h2=Math.max(h2,V[i+2]);}c[0]=(lo+hi)/2;c[2]=(l2+h2)/2;const R=1.7;
   for(const [a,q] of [[-1,-1],[1,-1],[1,1],[-1,1]])vert([c[0]+a*R,0,c[2]+q*R],[0,1,0],m.turf?TURF:FLOOR);I.push(o,o+1,o+2,o,o+2,o+3);
   gl.viewport(0,0,w,h);gl.clearColor(...BACK,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.DYNAMIC_DRAW);
+  if(VB.length<V.length)VB=new Float32Array(V.length*1.2|0);if(IB.length<I.length)IB=new Uint16Array(I.length*1.2|0);VB.set(V);IB.set(I);gl.bufferData(gl.ARRAY_BUFFER,VB.subarray(0,V.length),gl.DYNAMIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,IB.subarray(0,I.length),gl.DYNAMIC_DRAW);
   gl.uniformMatrix4fv(loc.m,false,mat);gl.uniform3fv(loc.E,e);gl.uniform3fv(loc.B,BACK);
   gl.uniform1f(loc.sh,-1);gl.uniform3f(loc.L,c[0],R,c[2]);gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,n*2);
   gl.uniform3fv(loc.L,L);gl.uniform1f(loc.sh,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0);
@@ -213,7 +226,6 @@ const planted=(x,z,o={})=>{const h=o.heel||0,s=x<0?-1:1,t=o.toe===undefined?.12*
 const stand=(w=.1,z=0)=>both(s=>planted(w*s,z));
 /* arms from angles: up = upper arm forward of hanging down, bend = elbow bend, out = elbow away from the body */
 const swing=(S,s,a,bend=90,out=.05,tw=0)=>{const o=add(S,[LEN.sho*s*cos(tw),0,-LEN.sho*s*sin(tw)]),e=add(o,mul(unit([out*s*4,-cos(a),sin(a)]),LEN.arm)),g=add(e,mul(unit([-.12*s,-cos(a+bend),sin(a+bend)]),LEN.fore-.004));return {h:[0,.35,1],g,p:sub(e,mix(o,g,.5))};};
-const relaxed=(S,s)=>({h:[0,0,1],g:[.25*s,S[1]-.56,S[2]+.05],p:[.35*s,0,-1]});
 const onHip=(hip,lean,s)=>({h:[0,.3,1],g:add(add(hip,mul(up(lean),.10)),add([.185*s,0,0],mul(front(lean),.05))),p:[1*s,-.1,-.7]});
 /* legs from angles: th = thigh forward of straight down, kn = knee bend, ft = toes up or down. The lowest foot sits on the floor. */
 function strides(L,air=0){const R=L.map(([th,kn,ft],i)=>{const s=i?-1:1,K=[LEN.hip*s,-LEN.thigh*cos(th),LEN.thigh*sin(th)],sh=th-kn,A=add(K,[0,-(LEN.shin-.002)*cos(sh),(LEN.shin-.002)*sin(sh)]);return {A,K,low:A[1]-flatY(Math.max(0,-ft)),ft};}),y=-Math.min(R[0].low,R[1].low)+air;
@@ -386,7 +398,7 @@ const turnBall=(K,foot,way,o={})=>({work:[],yaw:54,pitch:14,alt:true,cycle:2.6,t
    const R=st(-1,o.r0||.46,o.r1||.72),L=st(1,o.l0||.56,o.l1||.82),w=ease((u-.02)/.12)*(1-ease((u-(o.off||.40))/.10)),k=foot(u,B);if(w>0){R.a=mix(R.a,k.a,w);R.d=mix(R.d,k.d,w);R.p=mix(R.p,k.p,w);}
    const lean=track([[0,9],[.25,o.lean||16],[.60,15],[1,9]],u),c=[.045*(1-ease((u-.5)/.2))-.0,track([[0,.87],[.25,.835],[.70,.85],[1,.87]],u),-.01],F=[L,R].map(f=>({a:rot(f.a),d:rot(f.d),p:rot(f.p)})),tw=clamp(track([[0,0],[.22,10*way],[.45,26*way],[.76,0],[1,0]],u),-30,30);
    return {...place(rot(c),yaw+m,{lean,nod:2,twist:tw,foot:F,arms:(S,s)=>swing(S,s,12+tw*.6*s,58,.22,tw)}),B:rot(B),u};},gear(p){soccer(p.B,p.B[2]/R0*180/PI,p.B[0]/R0*180/PI);}});
-const mir=(b)=>b;
+
 E('Drag-back',{...turnBall([[0,[-.13,.36]],[.14,[-.13,.36]],[.42,[-.13,-.04]],[.72,[0.13,-.36]],[1,[.13,-.36]]],(u,B)=>({a:[-.12,.33,B[2]-.10+.05*ease((u-.14)/.28)],d:[0,-.12,1],p:[-.12,.1,1]}),-1,{y0:.30,y1:.72,off:.36,r0:.40,r1:.62,l0:.54,l1:.78}),says:'Sole on top, pull it back, turn'});
 E('Inside hook',{...turnBall([[0,[-.13,.34]],[.16,[-.13,.36]],[.40,[.20,.30]],[.60,[.34,-.06]],[.78,[.13,-.36]],[1,[.13,-.36]]],(u,B)=>({a:[B[0]-.15,.125,B[2]+.02],d:[1,0,.75],p:[-.1,.1,1]}),1,{y0:.22,y1:.76,off:.34,r0:.36,r1:.62,l0:.58,l1:.82}),says:'Cut it back with the inside'});
 E('Outside hook',{...turnBall([[0,[-.13,.34]],[.16,[-.13,.36]],[.40,[-.36,.24]],[.60,[-.36,-.10]],[.78,[.13,-.36]],[1,[.13,-.36]]],(u,B)=>({a:[B[0]+.14,.125,B[2]-.03],d:[.35,-.1,1],p:[.0,.1,1]}),-1,{y0:.22,y1:.76,off:.34,r0:.36,r1:.60,l0:.54,l1:.80}),says:'Cut it back with the outside'});

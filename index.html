@@ -12,9 +12,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Home training tracker</title>
 <meta name="claude:search" content="A phone-friendly, game-like tracker for a young soccer player's home training. Each day opens on a green pitch poster with an orange jersey and today's workout in big letters. It has tick lists with how-to figures and steps, a workout mode, a link for days when plans change, a timer and stopwatch, XP levels, badges, streaks and best scores. It can add weekly reminders to a calendar and keeps a backup code. Like a fitness or habit tracker app.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--link:light-dark(#0066cc,#2997ff);--edge:light-dark(#85858a,#7f7f85);--chip:light-dark(#f5f5f7,#2c2c2e);--fig:light-dark(#14713f,#5fd08f);--far:light-dark(#9cc9ae,#2f6b49);--prop:light-dark(#cdb88c,#6b5a3a);--bg:light-dark(#f5f5f7,#1d1d1f);--card:light-dark(#ffffff,#000000);--ink:light-dark(#1d1d1f,#ffffff);--soft:light-dark(#6a6a6f,#b8b8bd);--line:light-dark(#e0e0e0,#3a3a3d);--pick:light-dark(#0066cc,#0071e3);--onpick:#ffffff;--go:light-dark(#0066cc,#0071e3);--pitch:#14713f;--pitch2:#0f5c33;--acc:light-dark(#0066cc,#0071e3);--gold:#d9a400;--silver:#8a97a3;--bronze:#b0703a;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--poster:-apple-system,Inter,system-ui,sans-serif}
+/* iPhones use their own font and never fetch this one */
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(inter.woff2) format("woff2")}
+:root{color-scheme:light dark;--link:light-dark(#0066cc,#2997ff);--edge:light-dark(#85858a,#7f7f85);--chip:light-dark(#f5f5f7,#2c2c2e);--fig:light-dark(#14713f,#5fd08f);--far:light-dark(#9cc9ae,#2f6b49);--prop:light-dark(#cdb88c,#6b5a3a);--bg:light-dark(#f5f5f7,#1d1d1f);--card:light-dark(#ffffff,#000000);--ink:light-dark(#1d1d1f,#ffffff);--soft:light-dark(#6a6a6f,#b8b8bd);--line:light-dark(#e0e0e0,#3a3a3d);--pick:light-dark(#0066cc,#0071e3);--onpick:#ffffff;--go:light-dark(#0066cc,#0071e3);--acc:light-dark(#0066cc,#0071e3);--gold:#d9a400;--silver:#8a97a3;--bronze:#b0703a;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--poster:-apple-system,Inter,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -306,7 +307,7 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden><button class="shut" id="shShut" aria-label="Close" tabindex="-1"></button><div><h2 id="shT">Something different today?</h2><div id="shList"></div><button class="btn keep" id="shKeep">Keep today's plan</button></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="figure.js?v=1"></script>
+<script src="figure.js?v=2"></script>
 <script>
 {
 const BLOCKS={
@@ -348,7 +349,6 @@ const planOf=k=>PLAN[pd(k).getDay()];
 const easy=d=>!!(ALTS[d.alt]||{}).easy;
 const TESTS=[{k:'tt',n:'Toe taps in 30 s',l:[50,65,80]},{k:'wall',n:'One-touch passes in 30 s',l:[20,26,32]},{k:'ku',n:'Keep-ups (feet, thigh, chest)',l:[20,40,75]},{k:'wk',n:'Weak-foot keep-ups',l:[10,20,35]},{k:'weave',n:'Cone weave, seconds',l:[20,16,13],low:1}];
 
-const YT=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 const ST={h:[50,12],s:[50,24],p:[50,52],k:[50,72],f:[52,92],e:[50,38],w:[50,52]};
 const P=o=>Object.assign({},ST,o);
 function fig(o,props){
@@ -429,7 +429,6 @@ function afig(A,B,pa){
   return `<svg viewBox="0 -14 100 110" role="img" aria-label="Animation of the exercise">${s}</svg>`;
 }
 const BALLC=(extra)=>`<circle r="7" fill="#fff" stroke="#333" stroke-width="1.5">${extra}</circle>`;
-const ARR='<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>';
 const cone=(x,y)=>`<path d="M${x} ${y-10}L${x+9} ${y+8}L${x-9} ${y+8}z" fill="#ff7a1a"/>`;
 const txt=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" font-size="12" fill="var(--soft)">${t}</text>`;
 const REB=`<rect x="14" y="22" width="12" height="96" rx="3" fill="none" stroke="var(--fig)" stroke-width="3"/><path d="M14 40H26M14 60H26M14 80H26M14 100H26" stroke="var(--fig)" stroke-width="1"/>`+txt(4,136,'rebounder','start');
@@ -548,9 +547,10 @@ HOW['Gate dribble']={s:['4 gates: 2 cones each, about 1 m apart','Dribble throug
 HOW['Move and burst']={s:['Start cone, red cone in the middle, finish cone','Dribble slowly at the red cone like it is a defender','Do a move at it: step-over, scissors or body feint','Explode past it to the finish cone, then jog back'],q:'step over move and accelerate drill soccer'};ANIM['Move and burst']=`<svg viewBox="0 0 320 100" role="img" aria-label="Move and burst"><path d="M40 44l7 13h-14z" fill="#ff7a1a"/><path d="M160 44l7 13h-14z" fill="#e23b3b"/><path d="M290 44l7 13h-14z" fill="#ff7a1a"/><path id="bp" d="M40 60L140 60Q160 30 175 60L290 60" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/><circle r="7" fill="#fff" stroke="#333"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;0.42;0.5;1" keyTimes="0;0.55;0.75;1" calcMode="linear"><mpath href="#bp"/></animateMotion></circle><text x="160" y="90" text-anchor="middle" font-size="12" fill="var(--soft)">slow in, move, explode out</text></svg>`;
 HOW['Box touches']={s:['4 flat discs in a 2 m square, ball in the middle','30 s of toe taps in the middle','Then dribble to touch each corner disc with the sole and come back','Go both ways round, both feet'],q:'ball mastery box drill soccer'};RIGMAP['Box touches']='toetap';
 HOW['Agility ladder']={s:['Lay the ladder flat, or tape lines 45 cm apart (or a row of flat cones)','One foot in each box, then two feet in each box','Side-on: in-in-out-out down the ladder','Hops: two feet together, then one foot. Light and quiet'],q:'agility ladder drills youth soccer'};ANIM['Agility ladder']=ANIM['Fast feet over tape lines'];if(VID['Fast feet over tape lines'])VID['Agility ladder']=VID['Fast feet over tape lines'];
-const rigSvg=(id,ph)=>`<svg class="rig" data-ex="${id}" viewBox="-160 -232 320 248" role="img" aria-label="Animated coach showing the move">${renderScene(EX[id],ph||0)}</svg>`;
-let RIGT0=null;
-function rigLoop(now){if(RIGT0==null)RIGT0=now;const t=(now-RIGT0)/1000;document.querySelectorAll('svg.rig').forEach(el=>{const ex=EX[el.dataset.ex];if(ex)el.innerHTML=renderScene(ex,t/ex.tempo)});requestAnimationFrame(rigLoop)}
+const rigSvg=(id,ph)=>{if(!RM&&!rigOn){rigOn=true;requestAnimationFrame(rigLoop)}return `<svg class="rig" data-ex="${id}" viewBox="-160 -232 320 248" role="img" aria-label="Animated coach showing the move">${renderScene(EX[id],ph||0)}</svg>`};
+// Moves the flat figures shown when there is no WebGL. Stops when none is on the page; rigSvg starts it again.
+let RIGT0=null,rigOn=false;
+function rigLoop(now){if(RIGT0==null)RIGT0=now;const t=(now-RIGT0)/1000,rigs=document.querySelectorAll('svg.rig');rigOn=rigs.length>0;if(!rigOn)return;rigs.forEach(el=>{const ex=EX[el.dataset.ex];if(ex)el.innerHTML=renderScene(ex,t/ex.tempo)});requestAnimationFrame(rigLoop)}
 
 const RIGNUM=()=>(typeof prof!=='undefined'&&prof&&prof.num)||'';
 const rigStatic=id=>`<div class="poses"><figure>${`<svg viewBox="-160 -232 320 248" role="img" aria-label="Start position">${renderScene(EX[id],0)}</svg>`}<figcaption>Start</figcaption></figure><figure><svg viewBox="-160 -232 320 248" role="img" aria-label="Finish position">${renderScene(EX[id],0.5)}</svg><figcaption>Finish</figcaption></figure></div>`;
@@ -846,7 +846,7 @@ $('reset').addEventListener('click',()=>{clearInterval(tint);tint=null;tleft=30;
 
 try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^htt-\d{4}-/.test(k)){const v=JSON.parse(localStorage.getItem(k));if(v)data[k.slice(4)]=normDay(v)}}prof=JSON.parse(localStorage.getItem('htt-profile')||'{}')||{}}catch(e){}
 render();
-if(!RM)requestAnimationFrame(rigLoop);
+
 function localMode(msg){ready=true;cloud=false;$('noSave').hidden=STORE_OK;const sd=SINCE?new Date(SINCE).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';$('status').textContent=msg||(STORE_OK?'Progress saves on this phone (saving here since '+sd+'). Make a backup code in Setup now and then.':'This browser is not saving progress. Use a backup code in Setup, or open the link in Safari or Chrome.')}
 const to=setTimeout(()=>localMode(),10000);
 (async()=>{
