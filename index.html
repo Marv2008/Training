@@ -29,12 +29,12 @@ button:active,.btn:active{transform:scale(.95)}
 .wrap{max-width:480px;margin:0 auto;background:var(--card);padding-bottom:calc(76px + var(--bot))}
 /* keeps the iPhone clock readable while scrolling */
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);background:#000;z-index:45}
-/* top line, then the hero tile: words, two buttons, and the jersey on the pitch as the picture */
+/* top line, then the hero tile: the dates, words, two buttons, and the jersey on the pitch as the picture */
 header{color:#fff;background:#272729;padding-top:var(--top)}
 .who{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 16px;background:#000;font-size:14px}
 .who span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.who span:last-child{flex:none;color:#ccc}
-#hero{padding-top:40px;text-align:center}
-#mDay{margin:0 16px 8px;font-size:15px;color:#ccc}
+#hero{text-align:center}
+#mDay{margin:16px 16px 8px;font-size:15px;color:#ccc}
 #mTitle{margin:0 16px;font-size:40px;line-height:1.1}#mTitle span{display:block}
 #mInfo{margin:10px 16px 0;font-size:19px;line-height:1.35;color:#ccc;text-wrap:balance}
 .start,.diff button{min-height:48px;padding:0 22px;border-radius:999px;font-size:17px}
@@ -47,13 +47,13 @@ header{color:#fff;background:#272729;padding-top:var(--top)}
 .shirt{position:absolute;left:50%;top:22px;width:206px;height:206px;margin-left:-103px;filter:drop-shadow(3px 5px 15px rgba(0,0,0,.22))}
 .shirt text{font:700 74px var(--poster);fill:#fff}
 #mini{padding:32px 16px;font-size:40px;line-height:1.1;text-align:center}
-/* week and rank */
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:24px 12px 6px;background:var(--bg)}
-.week button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:72px;padding:0;border:0;background:none;color:var(--soft);font-size:13px;font-weight:600}
-.week b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:var(--ink);font-size:17px;font-weight:700}
-.week .on b{background:var(--pick);color:var(--onpick)}
-.week .done::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
-.rank{padding:14px 16px 32px;background:var(--bg)}
+/* week (on the dark hero, so its colors do not follow the theme) and rank */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:12px 12px 0}
+.week button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:72px;padding:0;border:0;background:none;color:#ccc;font-size:13px;font-weight:600}
+.week b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff;font-size:17px;font-weight:700}
+.week .on b{background:#0071e3}
+.week .done::after{content:"";width:7px;height:7px;border-radius:50%;background:#2997ff}
+.rank{padding:32px 16px 32px;background:var(--bg)}
 .rank .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;font-size:15px;font-weight:600}
 .rank h2{font-size:28px;line-height:1.14}
 .xpbar{height:8px;margin-top:8px;border-radius:999px;background:var(--line);overflow:hidden}
@@ -195,6 +195,7 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
 <header>
   <div class="who"><span id="pName">My training</span><span id="sStreak"></span></div>
   <div id="hero">
+    <div class="week" id="week"></div>
     <p id="mDay"></p>
     <h1 id="mTitle"></h1>
     <p id="mInfo"></p>
@@ -211,7 +212,6 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
 <main>
   <div class="warnbox" id="noSave" hidden><b>This browser is not saving your progress</b>Open the link in Safari on an iPhone, or Chrome on Android. Not inside a text, Snapchat or Instagram app, and not in a private tab. Then add it to your home screen.</div>
   <div id="vToday">
-    <div class="week" id="week"></div>
     <div class="rank"><div class="top"><h2 id="rName">Rookie</h2><span id="rNext"></span></div><div class="xpbar"><i id="xpbar" style="width:0"></i></div><p id="sXp"></p></div>
     <section id="list">
       <div class="parts" id="parts"></div>

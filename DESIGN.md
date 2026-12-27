@@ -57,7 +57,7 @@ One font: the iPhone's own, and Inter on other phones. `inter.woff2` sits beside
 
 ## 5. Parts
 
-**Hero.** Black top line with the name and streak. Then a dark tile, centered: day, today's session, total time, the main button and the second choice. The orange jersey on the green pitch sits underneath as the picture.
+**Hero.** Black top line with the name and streak. Then a dark tile, centered: the week strip first, then day, today's session, total time, the main button and the second choice. The orange jersey on the green pitch sits underneath as the picture.
 
 **Main button.** Blue pill, white text, with the progress beside the words ("3 of 18"). It says Start workout, then Keep going, then All done. Great work! Only one per area.
 
@@ -75,7 +75,7 @@ One font: the iPhone's own, and Inter on other phones. `inter.woff2` sits beside
 
 After he picks, the link changes to the choice and Undo. Ticks he already made are kept. The short and sore choices still count for the streak and 10 XP a tick, but not the 50 XP full session bonus. Picking exact parts by hand belongs in Setup, for a parent.
 
-**Week strip.** Seven days. The selected day is a filled circle. A blue dot underneath means DJ trained that day.
+**Week strip.** Seven days, at the top of the hero and above the workout they change. Start must still show without scrolling. The selected day is a filled circle. A blue dot underneath means DJ trained that day.
 
 **Rank bar.** Rank name in Section type, XP to the next rank on the right, 8px blue bar below.
 
