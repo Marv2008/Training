@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Garage Gym for Two</title>
-<meta name="claude:search" content="A phone workout and meal page for a home gym with three strength workouts, each in a 10, 20 or 40 minute version. A 3D figure shows every move and the muscles it works, a recorded coach pushes through every move at a level from encouraging to drill sergeant, and a together mode picks moves that avoid the gear a training partner is using. It remembers weights and logs workouts on the phone, with no streaks. A Today screen follows the plan you pick and shows the day's meals, and a Meals page has a four-week menu with recipes and a shopping list. Quiet full-width tiles with one blue for every button.">
+<meta name="claude:search" content="A phone workout and meal page for a home gym with three strength workouts, each in a 10, 20 or 40 minute version. A 3D figure shows every move and the muscles it works, a recorded coach pushes through every move at a level from encouraging to drill sergeant, and a together mode picks moves that avoid the gear a training partner is using. It remembers weights and logs workouts on the phone, with no streaks. An optional ten-minute Tabata timer has an easy start and two harder levels. A Today screen follows the plan you pick and shows the day's meals, and a Meals page has a four-week menu with recipes and a shopping list. Quiet full-width tiles with one blue for every button.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Garage Gym">
@@ -850,7 +850,11 @@ function deal(pool,o={}){
 function script(i){
   const P=T.p.seg,s=P[i],x='x_'+s.id,out=[],put=(at,ids,show)=>out.push([at,ids,show]);
   const nth=k=>P.slice(0,i).filter(k).length,still=['plank','child','hams','quad','opener'].includes(s.id),cool=s.b==='Cool-down';
-  if(s.kind==='trans'){
+  if(s.b==='Tabata'){ // 20-second rounds leave room for a start, a push and a count
+    if(s.kind==='trans'){put(0,['safe0_0']);put(s.dur-3,['n3']);put(s.dur-2,['n2']);put(s.dur-1,['n1']);}
+    else if(s.kind==='rest'){const mv=s.id==='march'||s.id==='bwsquat',r=s.dur>10?deal('rest'):'rest0_1';put(0,[r,mv?'next':null,mv?x:null],r);put(s.dur-4,['ready']);}
+    else{const last=s.sub.replace(/\D+(\d+)\D+(\d+)/,'$1=$2').split('='),open=last[0]===last[1]&&S.coach?deal('round'):null;put(0,[open,deal('go')],open);const m=deal('push',{still:s.id!=='march'&&s.id!=='bwsquat'});put(s.dur-10,[m],m);[3,2,1].forEach(n=>put(s.dur-n,['n'+n]));}
+  }else if(s.kind==='trans'){
     const w=s.b==='Cardio'?'machine':cool?'mat':'weights';
     put(0,[w,nth(q=>q.kind==='trans')?null:'safe0_0','next',x]);if(s.dur>=20)put(s.dur-4,['ready']);
   }else if(s.kind==='rest'){
@@ -1074,6 +1078,12 @@ const PLANS={
   free:{name:'No set days',txt:'Open it when you feel like it. The next workout is always ready.',days:[]}
 };
 
+// Tabata: optional, about ten minutes, never part of the rotation. No jumping, nothing on the floor, and no treadmill:
+// a belt changes speed too slowly for 20-second bursts.
+const TLV={start:{t:'Easy start',n:6,rest:40,d:'Strong, not all out. You should finish feeling you could do more.'},build:{t:'Build',n:8,rest:20,d:'Hard. You can only say a word or two.'},full:{t:'Full Tabata',n:8,rest:10,d:'Very hard. As fast as you can go with good form.'}};
+const TABM={moves:'No gear',bike:'Bike',row:'Rower'};
+const logName=k=>k==='walk'?'Walk':k==='tabata'?'Tabata':WORK[k].name;
+
 /* ================= Saved on this phone only ================= */
 const KEY='garage-gym-two-v1',$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1084,9 +1094,9 @@ const clock=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%
 // Only well-formed entries get in, whether from storage or a pasted backup.
 function clean(s){
   if(!s||s.v!==1||!Array.isArray(s.log))return null;
-  const o={v:1,coach:[0,1,2,3].includes(s.coach)?s.coach:s.voice===false?0:2,who:s.who==='m'?'m':'w',loud:!!s.loud,beep:s.beep!==false,len:[10,20,40].includes(s.len)?s.len:10,w:{},log:[],plan:null,menus:{},ticks:{},foods:{}};
+  const o={v:1,coach:[0,1,2,3].includes(s.coach)?s.coach:s.voice===false?0:2,who:s.who==='m'?'m':'w',loud:!!s.loud,beep:s.beep!==false,len:[10,20,40].includes(s.len)?s.len:10,w:{},log:[],plan:null,menus:{},ticks:{},foods:{},tab:{lv:s.tab&&Object.hasOwn(TLV,s.tab.lv)?s.tab.lv:'start',m:s.tab&&Object.hasOwn(TABM,s.tab.m)?s.tab.m:'moves'}};
   for(const k in s.w||{})if(LOAD[k]&&+s.w[k]>0&&+s.w[k]<=300)o.w[k]=+s.w[k];
-  s.log.forEach(e=>{if(e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&(WORK[e.k]||e.k==='walk')&&+e.min>0&&+e.min<=300)o.log.push({id:+e.id||0,d:e.d,k:e.k,min:Math.round(+e.min),two:!!e.two});});
+  s.log.forEach(e=>{if(e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&(WORK[e.k]||e.k==='walk'||e.k==='tabata')&&+e.min>0&&+e.min<=300)o.log.push({id:+e.id||0,d:e.d,k:e.k,min:Math.round(+e.min),two:!!e.two});});
   const p=s.plan;if(p&&PLANS[p.kind])o.plan={kind:p.kind,days:p.kind==='own'?[0,1,2,3,4,5,6].filter(d=>Array.isArray(p.days)&&p.days.includes(d)):PLANS[p.kind].days};
   const day=/^\d{4}-\d\d-\d\d$/,old=iso(new Date(Date.now()-14*864e5));
   for(const k in s.menus||{})if(day.test(k)&&k>=old&&FOOD.menus[s.menus[k]])o.menus[k]=+s.menus[k];
@@ -1156,6 +1166,14 @@ function plan(k,len,two){
   cool.forEach((id,i)=>work('Cool-down',60,id,`Stretch ${i+1} of ${cool.length}`));
   return {k,len,two,main,more,eng,warm,cool,seg,total:seg.reduce((a,s)=>a+s.dur,0)};
 }
+function tabPlan(){
+  const L=TLV[S.tab.lv],m=S.tab.m,mv=m==='moves',seg=[],add=(b,kind,dur,id,sub)=>seg.push({b,kind,dur,id,sub,iv:null}),at=i=>mv?['march','bwsquat'][i%2]:m;
+  if(mv)['march','armcirc','bwsquat','march'].forEach((id,i)=>add('Warm-up','work',60,id,`Move ${i+1} of 4`));else add('Warm-up','work',240,m,'Easy, then a little quicker');
+  add('Tabata','trans',10,at(0),`${L.n} rounds. ${L.d}`);
+  for(let i=0;i<L.n;i++){add('Tabata','work',20,at(i),`Round ${i+1} of ${L.n}`);if(i<L.n-1)add('Tabata','rest',L.rest,at(i+1),'');}
+  add('Cool-down','work',60,mv?'march':m,'Nice and slow');add('Cool-down','trans',20,'hams','Grab a mat');add('Cool-down','work',60,'hams','Stretch');
+  const total=seg.reduce((a,s)=>a+s.dur,0);return {k:'tabata',len:Math.round(total/60),two:false,seg,total};
+}
 const wt=id=>S.w[id]||LOAD[id].w;
 function loadText(id){const L=LOAD[id];if(!L)return '';if(!L.w)return L.kit?'Use '+SPOT[L.kit[0]]:'';return (L.n>1?L.n+' × ':'')+wt(id)+' lb '+L.t+(L.n>1?'s':'')+(L.on?' '+L.on:'')+(L.kit&&L.kit[0]==='bench'?', on the bench':'');}
 
@@ -1195,7 +1213,7 @@ function todayPage(){
   const t=iso(now()),d=now().getDay(),k=cur(),W=WORK[k],did=S.log.filter(e=>e.d===t),free=S.plan.kind==='free',on=free||S.plan.days.includes(d);
   let nx='';for(let i=1;i<8&&!nx;i++){const x=plus(t,i);if(S.plan.days.includes(D3(x).getDay()))nx=i===1?'tomorrow':niceDay(x);}
   const top=did.length&&!ui.more?`<section class="hero done"><p class="eb">Today</p><h1>Done. Nice work.</h1><p>${did.reduce((a,e)=>a+e.min,0)} minutes today.${nx?` Next is ${nx}: ${W.name.toLowerCase()}.`:` Next time: ${W.name.toLowerCase()}.`}</p><button class="btn" data-act="more">I want to do more</button></section>`
-   :on||ui.more?`<section class="hero"><p class="eb">${free||!on?'Ready when you are':"Today's workout"}${together()?', together':''}</p><h1>${W.name}</h1>${lens()}${goBtn()}<div class="two"><button class="lnk" data-act="tab" data-v="workout">See the moves</button><button class="lnk" data-act="walk">Just walked 10 min</button></div>${art(k)}</section>`
+   :on||ui.more?`<section class="hero"><p class="eb">${free||!on?'Ready when you are':"Today's workout"}${together()?', together':''}</p><h1>${W.name}</h1>${lens()}${goBtn()}<div class="two"><button class="lnk" data-act="tab" data-v="workout">See the moves</button><button class="lnk" data-act="walk">Just walked 10 min</button></div><button class="lnk" data-act="totab">Or try Tabata, ${tabPlan().len} minutes</button>${art(k)}</section>`
    :`<section class="hero rest"><p class="eb">Today</p><h1>No workout today</h1><p>${nx?`Next is ${nx}: ${W.name.toLowerCase()}.`:'Pick your days below.'}</p><button class="btn" data-act="walk">Log a 10 minute walk</button><button class="btn" data-act="more">I feel like working out anyway</button></section>`;
   const cook=d===0?'Sunday cook-up':d===3?'Wednesday top-up':'';
   return top+`<section><h2>This week</h2>${week()}<div class="mvh"><span class="mt">${PLANS[S.plan.kind].name}</span><button class="lnk" data-act="pick">Change my plan</button></div>${ui.msg?`<p class="ok" role="status">${esc(ui.msg)}</p>`:''}</section>
@@ -1206,6 +1224,11 @@ function workoutPage(){
   return `<section class="hero"><h1>${W.name}</h1>${seg3('Workout','kind',ORDER.map(x=>[x,{legs:'Legs',upper:'Upper',full:'Full body'}[x]]),k)}${lens()}${goBtn()}${art(k)}</section>
   <section><h2>Together or solo</h2>${seg3('Who with','two',[[1,'With my partner'],[0,'On my own']],two?1:0)}
    <p class="mt">${two?`Your partner's plan today: ${PDAY[d]}. ${TAKEN[d]?'These moves keep you off the gear their plan uses, so you can train side by side.':d===0?'Everything in the garage is free.':'The weights are yours, and your cardio is on the treadmill.'}`:'All the gear is yours, bench included.'}</p></section>
+  <section id="tabata"><h2>Tabata, if you want it</h2><p class="mt">20 seconds hard, then easy, over and over. ${tabPlan().len} minutes with the warm-up and cool-down. Do it instead of a workout, once a week at most.</p>
+   ${seg3('Tabata level','tlv',Object.entries(TLV).map(([k,x])=>[k,x.t]),S.tab.lv)}<p>${TLV[S.tab.lv].n} rounds: 20 seconds hard, ${TLV[S.tab.lv].rest} seconds easy. ${TLV[S.tab.lv].d}</p>
+   ${seg3('Tabata gear','tm',Object.entries(TABM),S.tab.m)}<p class="mt">${S.tab.m==='moves'?'Marching and squats, in turn. No jumping.':S.tab.m==='bike'?'Stay in the seat and push hard.':'Push with your legs first, then pull.'}</p>
+   <p class="mt">New to hard exercise, or have a health condition? Check with your doctor first.</p>
+   <button class="go" data-act="tstart">Start Tabata</button></section>
   <section><h2>Your coach</h2><p class="mt">How hard should your coach push? Tap to hear it.</p>
    ${seg3('Coach level','coach',LEVEL.map((t,i)=>[i,t]),S.coach)}<p class="mt">${LEVELTXT[S.coach]}</p>
    ${S.coach?seg3('Coach voice','who',[['w','Woman'],['m','Man']],S.who):''}
@@ -1222,7 +1245,7 @@ function mePage(){
   const n=S.log.length,month=S.log.filter(e=>e.d.slice(0,7)===iso(now()).slice(0,7)),mins=month.reduce((a,e)=>a+e.min,0);
   return `<section><h2>What you've done</h2>
    ${n?`<div class="tiles"><div><b>${n}</b><span>${n===1?'time':'times'} you showed up</span></div><div><b>${mins}</b><span>minutes in ${MON[now().getMonth()]}</span></div></div>
-   <ul class="log">${[...S.log].reverse().slice(0,12).map(e=>`<li><div><b>${e.k==='walk'?'Walk':WORK[e.k].name}</b><span class="mt">${niceDay(e.d)}, ${e.min} min${e.two?', together':''}</span></div><button class="lnk" data-act="del" data-v="${e.id}">${ui.del===e.id?'Tap again':'Remove'}</button></li>`).join('')}</ul>`:'<p class="mt">Your workouts will show up here. There are no streaks to keep and nothing to catch up on.</p>'}
+   <ul class="log">${[...S.log].reverse().slice(0,12).map(e=>`<li><div><b>${logName(e.k)}</b><span class="mt">${niceDay(e.d)}, ${e.min} min${e.two?', together':''}</span></div><button class="lnk" data-act="del" data-v="${e.id}">${ui.del===e.id?'Tap again':'Remove'}</button></li>`).join('')}</ul>`:'<p class="mt">Your workouts will show up here. There are no streaks to keep and nothing to catch up on.</p>'}
    ${ui.msg?`<p class="ok" role="status">${esc(ui.msg)}</p>`:''}</section>
   <section><h2>Good to know</h2><ul class="tips"><li>Stop any move that causes sharp pain, and stop if you feel dizzy or have chest pain.</li><li>The figure shows you each move, and orange marks the muscles that work. Drag it sideways to see it from another side. The coach calls the next one, so you don't have to watch.</li><li>Keep the page open while you train. It pauses if you leave it or lock your phone.</li></ul>
    ${seg3('Beeps','beep',[[1,'Beeps on'],[0,'Beeps off']],S.beep?1:0)}
@@ -1246,9 +1269,9 @@ let T=null; // {p,i,el,run,ph,at,done}
 let lock=null,solid=false; // solid: the 3D figure is showing
 function beep(f,d){if(!S.beep||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d);}catch(e){}}
 async function awake(on){try{if(on){if(!lock||lock.released)lock=await navigator.wakeLock.request('screen');if(!T||!T.run)awake(false);}else if(lock){const l=lock;lock=null;await l.release();}}catch(e){}}
-function start(){
+function start(p){
   audio();preload();bags={};
-  T={p:plan(cur(),S.len,together()),i:0,el:0,run:true,ph:0,at:performance.now(),worked:0};
+  T={p:p||plan(cur(),S.len,together()),i:0,el:0,run:true,ph:0,at:performance.now(),worked:0};
   $('play').classList.remove('hide');document.body.classList.add('playing');cueUp();draw();awake(true);requestAnimationFrame(frame);$('pPlay').focus();
 }
 const sg=()=>T.p.seg[T.i];
@@ -1331,6 +1354,9 @@ document.addEventListener('click',e=>{
   if(a==='copy'){const t=$('bk'),ok=()=>$('bkMsg').textContent='Copied.';t.value=JSON.stringify(S);const old=()=>{t.focus();t.select();$('bkMsg').textContent=document.execCommand('copy')?'Copied.':'Select the text and copy it.';};navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,old):old();}
   if(a==='restore'){let s=null;try{s=clean(JSON.parse($('bk').value));}catch(x){}if(!s){$('bkMsg').textContent="That isn't a backup from this page. Nothing was changed.";return;}S=s;ui.msg='Your backup is restored.';save();home();scrollTo(0,0);preload();}
   if(a==='start')start();
+  if(a==='tstart')start(tabPlan());
+  if(a==='tlv'||a==='tm'){S.tab[a==='tlv'?'lv':'m']=v;save();redraw();}
+  if(a==='totab'){ui.tab='workout';home();$('tabata').scrollIntoView();}
   if(a==='pause')setRun(!T.run);
   if(a==='next')go(T.i+1);
   if(a==='prev')go(T.el>3?T.i:T.i-1);
