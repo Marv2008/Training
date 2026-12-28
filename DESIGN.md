@@ -69,7 +69,7 @@ One font: the iPhone's own, and Inter on other phones. `inter.woff2` sits beside
 |---|---|---|
 | Game today | Every day | Game day, no gym |
 | Gym today | Saturday | Gym A, stretch |
-| Practice is cancelled | Practice days | Gym C, basement circuit |
+| Practice is cancelled | Practice days | Gym C, basement circuit, stretch |
 | Short on time | Every day | 15 minutes: a quick mix on Gym A and B days, Gym C on the other days |
 | Sore or tired | Every day | Stretch only, and "If something hurts, stop and tell Dad." |
 
@@ -78,6 +78,8 @@ After he picks, the link changes to the choice and Undo. Ticks he already made a
 **Week strip.** Seven days, at the top of the hero and above the workout they change. Start must still show without scrolling. The selected day is a filled circle. A blue dot underneath means DJ trained that day.
 
 **Rank bar.** Rank name in Section type, XP to the next rank on the right, 8px blue bar below.
+
+**Daily stretch.** A tile under the rank bar, on every day. Stretch is part of every day's plan except Game today and Short on time, where it is a bonus: it still counts and earns 10 XP. Seven circles show the days he stretched, Monday to Sunday, with no red and no words about missed days. Start stretching opens a timer: 6 stretches, 30 seconds each side, with beeps, so he does not have to touch the phone. Already did it ticks it by hand. It is the same tick as Stretch in the list (`mob:0`). Its badges count stretch days in total, or one full week, so a missed day never takes anything away.
 
 **Session tabs.** One pill for each part of the day with its count ("Gym A 3/8"). Show one part's list at a time so the page stays short. The row scrolls sideways when it does not fit.
 

@@ -188,6 +188,16 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
 .pickone{display:block;width:100%;min-height:72px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px;color:var(--soft);line-height:1.35}
 .pickone b{display:block;font-size:18px;line-height:1.25;color:var(--ink);margin-bottom:2px}
 .keep{width:100%;margin-top:10px;justify-content:center}
+/* daily stretch */
+.sweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:16px 0;padding:0;list-style:none;text-align:center;font-size:13px;font-weight:600;color:var(--soft)}
+.sweek i{display:block;width:30px;height:30px;margin:4px auto 0;border:2px solid var(--line);border-radius:50%;background:center/20px no-repeat}
+.sweek .now{color:var(--ink)}.sweek .now i{border-color:var(--soft)}
+.sweek .d i{border-color:var(--go);background-color:var(--go);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 11.500l5 5 9.500-10.500' fill='none' stroke='%23fff' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.sbtn .btn,.sbtn .line{min-height:48px}
+.sclock{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sclock b{font:600 72px/1 var(--poster);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.sclock span{font-size:20px;font-weight:600;line-height:1.25}
+#stView{z-index:56}#stView .stage3{height:min(270px,34svh)}
 /* workout mode */
 .gov{position:fixed;inset:0;background:var(--card);z-index:55;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
 .gtop{background:#000;color:#fff;padding:calc(12px + var(--top)) 16px 12px;display:flex;align-items:center;gap:12px}
@@ -231,6 +241,12 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
   <div class="warnbox" id="noSave" hidden><b>This browser is not saving your progress</b>Open the link in Safari on an iPhone, or Chrome on Android. Not inside a text, Snapchat or Instagram app, and not in a private tab. Then add it to your home screen.</div>
   <div id="vToday">
     <div class="rank"><div class="top"><h2 id="rName">Rookie</h2><span id="rNext"></span></div><div class="xpbar"><i id="xpbar" style="width:0"></i></div><p id="sXp"></p></div>
+    <section id="stretch">
+      <h2>Daily stretch</h2>
+      <p class="sub" id="stTxt"></p>
+      <ul class="sweek" id="stWeek"></ul>
+      <div class="btns sbtn"><button class="btn" id="stGo">Start stretching</button><button class="line" id="stTick"></button></div>
+    </section>
     <section id="list">
       <div class="parts" id="parts"></div>
       <div id="blocks"></div>
@@ -261,7 +277,7 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
   <div id="vProg" hidden>
     <section><h2>Badges</h2><p class="sub" id="bCount"></p><div class="badges" id="badges"></div></section>
     <section><h2>Best scores</h2><p class="sub">Each bar is one day you logged that test.</p><div class="best" id="best"></div></section>
-    <section><h2>Ranks</h2><p class="sub">Earn XP: 10 for each box ticked, 50 for a full session, 20 for each score, more for Bronze, Silver and Gold.</p><ul class="ranks" id="ranks"></ul></section>
+    <section><h2>Ranks</h2><p class="sub">Earn XP: 10 for each box ticked, stretching too, 50 for a full session, 20 for each score, more for Bronze, Silver and Gold.</p><ul class="ranks" id="ranks"></ul></section>
   </div>
   <div id="vHist" hidden>
     <section><h2>Share my week</h2><p class="sub">Copy a short message for the team chat.</p><p id="weekMsg" class="say"></p><button class="btn" id="copyWeek">Copy message</button></section>
@@ -323,6 +339,12 @@ nav .on{color:var(--link);font-weight:600}nav .on svg{stroke-width:2.4}
   <div class="gbody" id="gBody"></div>
   <div class="gfoot"><button class="line" id="gBack">Back</button><button class="line" id="gSkip">Skip</button><button class="big" id="gDone">Done, next</button></div>
 </div>
+<div class="gov" id="stView" role="dialog" aria-modal="true" aria-label="Daily stretch" hidden>
+  <div class="gtop"><button id="stClose" aria-label="Close stretch">&#x2715;</button><div><b>Daily stretch</b><br><small id="stStep"></small></div></div>
+  <div class="dots" id="stDots"></div>
+  <div class="gbody" id="stBody"></div>
+  <div class="gfoot"><button class="line" id="stBack">Back</button><button class="line" id="stSkip">Skip</button><button class="big" id="stPause">Pause</button></div>
+</div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden><button class="shut" id="shShut" aria-label="Close" tabindex="-1"></button><div><h2 id="shT">Something different today?</h2><div id="shList"></div><button class="btn keep" id="shKeep">Keep today's plan</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="figure.js?v=2"></script>
@@ -349,7 +371,7 @@ const SHORT={gymA:'Gym A',gymB:'Gym B',core:'Gym C',circ:'Circuit',ball:'Ball ma
 const POSTER={team:'Practice',quickA:'Quick mix',quickB:'Quick mix'},PART={gymA:'Strength',gymB:'Power',core:'Core and balance',circ:'Basement circuit',speed:'Speed and agility'};
 const MINS={gymA:45,gymB:45,core:15,circ:22,ball:15,lite:10,reb:15,speed:20,mob:10,quickA:15,quickB:15};
 const mins=b=>b==='circ'&&HARD?32:MINS[b]||0;
-const PLAN=[['core','team','lite'],['gymA','circ','mob'],['core','team','lite'],['core','team','lite'],['gymB','circ','mob'],['core','circ','reb','mob'],['speed','mob']];
+const PLAN=[['core','team','lite','mob'],['gymA','circ','mob'],['core','team','lite','mob'],['core','team','lite','mob'],['gymB','circ','mob'],['core','circ','reb','mob'],['speed','mob']];
 const CIRC_N=BLOCKS.circ,CIRC_H={name:'Basement circuit, HARD MODE: 9 stations x 3 min (about 32 min)',items:[['Agility ladder','3 min, station 1: fastest feet, then dribble a ball back down the outside of the ladder'],['Turns','3 min, station 2: turn and sprint 5 m every time. Last minute weak foot only'],['Rebounder passes with a scan','3 min, station 3: one touch only, call the side out loud before the ball comes back'],['Gate dribble','3 min, station 4: count the gates you get in 1 minute, then beat it. Then weak foot only'],['Move and burst','3 min, station 5: two moves in a row at the red cone, then explode'],['Cone weave','3 min, station 6: timed runs, try to beat 16 s. Then weak foot only'],['Box touches','3 min, station 7: 45 s of toe taps as fast as you can, then corners with the weak foot'],['Keep-ups','3 min, station 8: weak foot only, then foot, thigh, foot, other foot'],['Hurdles','3 min, station 9: one-leg hops (each leg), then quick feet into a 3 m burst']]};
 let HARD=false;try{HARD=localStorage.getItem('htt-hard')==='1'}catch(e){}
 function setHard(v){HARD=v;BLOCKS.circ=v?CIRC_H:CIRC_N;try{localStorage.setItem('htt-hard',v?'1':'0')}catch(e){}}
@@ -358,7 +380,7 @@ setHard(HARD);
 const ALTS={
  game:{n:'Game today',g:()=>'No gym. Save your legs for the game.',on:()=>true,b:()=>['game']},
  gym:{n:'Gym today',g:()=>'Gym A strength, then a stretch. About 55 minutes.',on:p=>p.includes('speed'),b:()=>['gymA','mob']},
- noteam:{n:'Practice is cancelled',g:()=>'Gym C, then the full basement circuit.',on:p=>p.includes('team'),b:()=>['core','circ']},
+ noteam:{n:'Practice is cancelled',g:()=>'Gym C, the full basement circuit, then a stretch.',on:p=>p.includes('team'),b:()=>['core','circ','mob']},
  short:{n:'Short on time',easy:1,g:p=>p.includes('team')?'Just Gym C before practice. 15 minutes.':p.includes('gymA')||p.includes('gymB')?'The best parts in 15 minutes.':'Just Gym C. 15 minutes.',on:()=>true,b:p=>p.includes('team')?['core','team']:p.includes('gymA')?['quickA']:p.includes('gymB')?['quickB']:['core']},
  sore:{n:'Sore or tired',easy:1,g:()=>'Stretching only. Rest helps you get stronger.',on:()=>true,b:()=>['mob']},
  own:{n:'Picked by hand',on:()=>false}
@@ -419,7 +441,7 @@ const HOW={
  '5-10-5 shuttle':{s:['Outside or in the garage, not the basement. 3 cones in a line, 5 m apart, start at the middle one','Run 5 m to one side, touch the line','Run 10 m to the far side, touch the line','Run 5 m back through the middle. Full rest between'],q:'5 10 5 pro agility shuttle'},
  'Reaction starts':{s:['On a mat or grass, not concrete. Lie face down','Someone claps or shouts go','Get up and sprint 5 m as fast as you can','Walk back, full rest'],q:'reaction start sprint drills youth soccer'},
  '10 m sprints':{s:['Outside or in the garage, not the basement. Start from a split stance','Lean forward, drive the arms','Full speed for 10 m','Walk back slowly, then go again'],q:'acceleration sprint technique youth'},
- 'Stretch 10 min':{s:['Kneeling hip flexor, hamstring with leg on bench, side lunge for groin','Calf against the wall, standing quad, figure-4 glute','Hold 30 seconds each side','Breathe slowly, no bouncing'],q:'soccer stretching routine after training'}
+ 'Stretch 10 min':{s:['Kneeling hip flexor, hamstring with your heel on a bench or chair, side lunge for groin','Calf against the wall, standing quad, figure-4 glute','Hold 30 seconds each side','Breathe slowly, no bouncing'],q:'soccer stretching routine after training'}
 };
 
 const VID={"Warm-up": [["Youth Soccer Dynamic Warm Up", "https://www.youtube.com/watch?v=V-yMcAwfRlY"]], "Goblet squat": [["How to Goblet Squat: Complete Guide for Beginners", "https://www.youtube.com/watch?v=9KzZD_n2r64"]], "Push-ups": [["How to Do a Push-Up Correctly (Beginner Step-by-Step)", "https://www.youtube.com/watch?v=oUvdtkhBMZ4"]], "Reverse lunge": [["Reverse Lunge Form for Beginners (Step-by-Step)", "https://www.youtube.com/watch?v=ALl174GTuoY"]], "One-arm dumbbell row": [["1 Arm DB Row (knee on bench)", "https://www.youtube.com/watch?v=DTpRG8BUfYA"]], "Single-leg glute bridge": [["How to do a Single Leg Glute Bridge", "https://www.youtube.com/watch?v=2kuTPuTBVvI"]], "Plank and side plank": [["Forearm Plank Tutorial (beginner set-up)", "https://www.youtube.com/watch?v=BjGVnfGk6j8"], ["How to Do a Side Plank Correctly (For Beginners)", "https://www.youtube.com/watch?v=oaJ15vYERoU"]], "Copenhagen plank": [["Copenhagen Plank (Progressions and Regressions)", "https://www.youtube.com/watch?v=TH7B8ppYXOc"]], "Squat jumps": [["Squat Jump with Stable Landing", "https://www.youtube.com/watch?v=d0p-3x84nj0"]], "Skater bounds": [["Skater Jump + Pause", "https://www.youtube.com/watch?v=gbFxGdoY4sA"]], "Dumbbell Romanian deadlift": [["Dumbbell Romanian Deadlift: Technique for Beginners", "https://www.youtube.com/watch?v=hQgFixeXdZo"]], "Bench step-ups": [["Bench Step Ups", "https://www.youtube.com/watch?v=ddMydIUCXCI"]], "Nordic hamstring lowers": [["Partner Nordic Hamstring Curl", "https://www.youtube.com/watch?v=rUDpJuhyEh0"]], "Single-leg calf raises": [["Calf Raises Single Leg on Step", "https://www.youtube.com/watch?v=d6Cv1qKF_Jk"]], "Dead bug": [["Dead Bug Exercise for Beginners", "https://www.youtube.com/watch?v=JrcoGEZn6L4"]], "Fast feet": [["30 Ball Mastery Drills You Can Do at Home", "https://www.youtube.com/watch?v=iCLRtN0N0x4"]], "Cone weave": [["Dribbling: Inside and Outside Touches (One Foot)", "https://www.youtube.com/watch?v=bY8b-flvo50"]], "Rebounder passes with a scan": [["Pass and Shoulder Check: Awareness", "https://www.youtube.com/watch?v=EBYjikZ_nLY"]], "One-touch rebounder": [["4 Wall Drills for First Touch and Passing", "https://www.youtube.com/watch?v=XeKNARcJ6Wo"]], "Turns": [["Drag Back Turn", "https://www.youtube.com/watch?v=YpuAC0whCY4"], ["Cruyff Turn", "https://www.youtube.com/watch?v=RbHfV-R4UAc"], ["Inside and Outside Cut", "https://www.youtube.com/watch?v=AlMwNGOmkwA"]], "Keep-ups": [["How to Juggle a Soccer Ball (For Beginners)", "https://www.youtube.com/watch?v=W4-0VWC8Xyg"]], "Touch away, then pass": [["Directional First Touch", "https://www.youtube.com/watch?v=RpHpB0waOD4"]], "Thigh and chest control": [["Thigh Control and Volley", "https://www.youtube.com/watch?v=-R93LUY3aPM"], ["Chest Control and Volley", "https://www.youtube.com/watch?v=LtOMh1HLVCo"]], "Volleys": [["15 Soccer Rebounder Training Drills", "https://www.youtube.com/watch?v=CcbjVq7L7Fc"]], "Check and decide": [["5 Ways to Receive the Ball and Turn", "https://www.youtube.com/watch?v=OSdPtoqEtbk"]], "Weak foot only": [["7 Weak Foot Drills to Do by Yourself", "https://www.youtube.com/watch?v=trmUStIaE68"]], "A-skips and high knees": [["Running Drills: A Skip", "https://www.youtube.com/watch?v=V2rjA0q-a9k"], ["The High Knee Drill", "https://www.youtube.com/watch?v=LJMrXG_vPQ8"]], "Fast feet over tape lines": [["Ladder Drills for Youth Players", "https://www.youtube.com/watch?v=hlJW5q8s2z0"]], "5-10-5 shuttle": [["How to Do the 5-10-5 Shuttle Run Drill", "https://www.youtube.com/watch?v=fZoJVVuqY3U"]], "Reaction starts": [["Speed Training: Prone (Lying) Starts", "https://www.youtube.com/watch?v=HG1f420KEg0"]], "10 m sprints": [["Acceleration: Getting Fast Over 10 m", "https://www.youtube.com/watch?v=K-97zj2hRE8"]], "Stretch 10 min": [["10 Minute Stretching Routine for Soccer Players", "https://www.youtube.com/watch?v=GxDkCvvLdfk"]]};
@@ -579,7 +601,7 @@ const pick3={};
 const demo3=name=>{try{return FIG.ok()&&FIG.demo(name)}catch(e){return null}};
 const fig3=(name,l)=>{const at=pick3[name]||0;return `<figure class="fig3" data-fig="${name}"><div class="stage3"><p></p></div>${l.length>1?'<div class="pick3">'+l.map((m,i)=>`<button data-m="${i}" class="${i===at?'on':''}" aria-pressed="${i===at}">${m[0]}</button>`).join('')+'</div>':''}</figure>`};
 // one figure at a time: in the workout when that is open, otherwise in the open How box
-function show3(){const f=($('goView').hidden?$('blocks'):$('gBody')).querySelector('.fig3');if(!f)return;const m=demo3(f.dataset.fig)[pick3[f.dataset.fig]||0][1],s=f.querySelector('.stage3');FIG.show(s,m);s.querySelector('p').innerHTML=(FIG.MOVES[m].work.length?'<i></i>':'')+FIG.MOVES[m].says}
+function show3(){if(!$('stView').hidden){stFig();return}const f=($('goView').hidden?$('blocks'):$('gBody')).querySelector('.fig3');if(!f)return;const m=demo3(f.dataset.fig)[pick3[f.dataset.fig]||0][1],s=f.querySelector('.stage3');FIG.show(s,m);s.querySelector('p').innerHTML=(FIG.MOVES[m].work.length?'<i></i>':'')+FIG.MOVES[m].says}
 document.addEventListener('click',e=>{const b=e.target.closest('.pick3 button');if(!b)return;const f=b.closest('.fig3');pick3[f.dataset.fig]=+b.dataset.m;f.querySelectorAll('.pick3 button').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});show3()});
 function howHtml(name){const x=HOW[name];if(!x)return '';
  const three=demo3(name),steps='<ol class="cues">'+x.s.map(t=>`<li>${t}</li>`).join('')+'</ol>',real=()=>{const vv=VID[name]||[];return vv.length?'<p class="real">See a real player</p>'+vv.map(v=>`<a class="vid" href="${v[1]}" target="_blank" rel="noopener">${v[0]}</a>`).join(''):''};
@@ -629,6 +651,12 @@ const BALL='<circle cx="24" cy="24" r="11" fill="#fff"/><path d="M24 17l5 3.6-2 
 const DUMB='<rect x="13" y="21" width="22" height="6" rx="2" fill="#fff"/><rect x="10" y="16" width="6" height="16" rx="2" fill="#fff"/><rect x="32" y="16" width="6" height="16" rx="2" fill="#fff"/>';
 const CAL='<rect x="13" y="14" width="22" height="20" rx="3" fill="#fff"/><path d="M17 24l4 4 8-8" stroke="#14713f" stroke-width="3" fill="none"/>';
 const FOOT='<ellipse cx="24" cy="24" rx="7" ry="12" fill="#fff"/><circle cx="24" cy="24" r="3" fill="#333"/>';
+const BEND='<circle cx="33" cy="24" r="4" fill="#fff"/><path d="M12 33h23M14 32c1-9 8-12 14-7l5 6" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+/* A stretch counts on any day, also when it is not part of that day's plan (game day, short on time) */
+const STRETCH='mob:0';
+const stretched=d=>!!(d&&d.done&&d.done.includes(STRETCH));
+const stretchDays=()=>Object.values(data).filter(stretched).length;
+function stretchWeek(k){const t=pd(k);return [0,1,2,3,4,5,6].map(i=>{const d=new Date(t);d.setDate(t.getDate()-((t.getDay()+6)%7)+i);const q=ds(d);return {k:q,n:DAYS[d.getDay()],on:stretched(data[q])}})}
 const BADGES=[
  {k:'first',n:'First session',h:'Tick your first box',i:ic('#14713f',BALL),t:()=>sessions()>=1},
  {k:'full',n:'Full send',h:'Finish a whole session',i:ic('#ff7a1a',STAR),t:()=>Object.values(data).some(d=>full(d)&&!easy(d))},
@@ -643,7 +671,10 @@ const BADGES=[
  {k:'go',n:'Gold',h:'Reach Gold on any test',i:ic('#d9a400',STAR),t:()=>anyLevel(2)},
  {k:'weak',n:'Two-footed',h:'20 weak-foot keep-ups',i:ic('#6b46c1',FOOT),t:()=>Object.values(data).some(d=>(sv(d,'wk')||0)>=20)},
  {k:'ku',n:'Keep-up king',h:'75 keep-ups',i:ic('#d9a400',BALL),t:()=>Object.values(data).some(d=>(sv(d,'ku')||0)>=75)},
- {k:'all5',n:'Full test day',h:'Log all 5 tests in one day',i:ic('#14713f',CAL),t:()=>Object.values(data).some(d=>TESTS.every(t=>sv(d,t.k)!=null))}
+ {k:'all5',n:'Full test day',h:'Log all 5 tests in one day',i:ic('#14713f',CAL),t:()=>Object.values(data).some(d=>TESTS.every(t=>sv(d,t.k)!=null))},
+ {k:'st5',n:'Loosened up',h:'Stretch on 5 days',i:ic('#0b7a75',BEND),t:()=>stretchDays()>=5},
+ {k:'st7',n:'Every day',h:'Stretch all 7 days in one week, Monday to Sunday',i:ic('#0b4f8a',BEND),t:()=>keys().some(k=>stretchWeek(k).every(x=>x.on))},
+ {k:'st30',n:'Bendy',h:'Stretch on 30 days',i:ic('#6b46c1',BEND),t:()=>stretchDays()>=30}
 ];
 
 function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -667,7 +698,7 @@ function famPull(){if(!FAM)return Promise.resolve();return famReq('',{cache:'no-
   const rp=r.profile;if(rp&&(rp.t||0)>(prof.t||0)){prof=Object.assign({},prof,rp);saveLocal('htt-profile',prof);ch=true}else if(prof&&(prof.name||prof.num||prof.pos)&&(!rp||(prof.t||0)>(rp.t||0)))famPushProf();
   famMsg(true);if(ch)render()}).catch(()=>famMsg(false))}
 setTimeout(()=>{famPull();setInterval(()=>{if(document.visibilityState==='visible')famPull()},60000)},300);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(ds(new Date())!==today&&$('goView').hidden){location.reload();return}famPull()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(ds(new Date())!==today&&$('goView').hidden&&$('stView').hidden){location.reload();return}famPull()});
 function famSetup(){const t=document.getElementById('famTxt'),b=document.getElementById('famCopy');if(!t||!FAM)return;t.textContent='This phone is linked. Ticks, scores and the player card sync with every phone that opened the family link.';b.hidden=false;b.onclick=()=>{const u=location.origin+location.pathname+'#sync='+FAM;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Family link copied. Send it only to family.')).catch(()=>prompt('Copy this link',u))}}
 setTimeout(famSetup,0);
 setTimeout(()=>{const g=document.getElementById('famGo');if(g)g.onclick=()=>{const v=(document.getElementById('famIn').value||'').trim();const m=v.match(/sync=([A-Za-z0-9]{24,64})/)||v.match(/^([A-Za-z0-9]{24,64})$/);if(!m){toast('That is not a family link. Copy the whole link and try again.');return}try{localStorage.setItem('htt-sync',m[1])}catch(e){}FAM=m[1];document.getElementById('famIn').value='';famSetup();famPull().then(()=>{render();toast('Linked! This phone now syncs.')})}},0);
@@ -713,7 +744,14 @@ function renderHeader(){
 function setAlt(k){part='';edit(d=>{const p=planOf(sel);d.alt=k;d.blocks=(k?ALTS[k].b(p):p).slice()});scrollTo(0,0);if(k||!full(day(sel)))toast(k?'Done. Your session is ready':"Back to today's plan")}
 function sheet(on){$('sheet').hidden=!on;if(on)$('toast').classList.remove('show');document.body.style.overflow=on?'hidden':'';if(on){const p=planOf(sel);$('shList').innerHTML=Object.keys(ALTS).filter(k=>ALTS[k].on(p)).map(k=>`<button class="pickone" data-alt="${k}"><b>${ALTS[k].n}</b>${ALTS[k].g(p)}</button>`).join('');$('shKeep').focus({preventScroll:true})}else $('altGo').focus({preventScroll:true})}
 function renderPick(){const d=day(sel);$('chipDay').textContent=pd(sel).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});$('chips').innerHTML=ORDER.map(b=>`<button data-b="${b}" class="${d.blocks.includes(b)?'on':''}" aria-pressed="${d.blocks.includes(b)}">${SHORT[b]}</button>`).join('')}
+function renderStretch(){
+  const w=stretchWeek(sel),n=w.filter(x=>x.on).length,on=stretched(day(sel)),now=w.some(x=>x.k===today);
+  $('stTxt').textContent=(n===7?'All 7 days. Great work!':n?'Stretched '+n+' day'+(n===1?'':'s')+(now?' this week.':' that week.'):'6 easy stretches. The timer tells you when to switch.')+(on||n===7?'':n?' Good after training or in front of the TV.':'');
+  $('stWeek').innerHTML=w.map(x=>`<li class="${x.on?'d':''} ${x.k===sel?'now':''}" aria-label="${x.n}${x.on?', stretched':''}">${x.n}<i></i></li>`).join('');
+  $('stGo').textContent=on?'Stretch again':'Start stretching';$('stTick').textContent=on?'Undo tick':'Already did it';
+}
 function renderToday(){
+  renderStretch();
   const d=day(sel),its=items(d),dn=doneN(d),bl=d.blocks.filter(b=>BLOCKS[b]),game=bl[0]==='game',p=planOf(sel);
   $('mDay').textContent=pd(sel).toLocaleDateString(undefined,{weekday:'long'});
   const ps=bl.map(b=>POSTER[b]||SHORT[b]);if(ps.length>4)ps.splice(3,ps.length,'+ '+(bl.length-3)+' more');
@@ -752,13 +790,13 @@ function weekMsg(){
   const n=weekCount(0),st=streak();const parts=[];
   TESTS.forEach(t=>{let b=null;const t0=pd(today),mon=new Date(t0);mon.setDate(t0.getDate()-((t0.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const v=data[ds(d)]?sv(data[ds(d)],t.k):null;if(v!=null&&(b==null||(t.low?v<b:v>b)))b=v}
     if(b!=null){const lv=level(t,b);parts.push(t.n.replace(' in 30 s','').replace(', seconds','')+': '+b+(lv>=0?' ('+LV[lv]+')':''))}});
-  return (prof.name||'Me')+"'s week\nTraining days: "+n+"\nStreak: "+st+' days\nRank: '+rankOf(xp())[0]+' ('+xp()+' XP)'+(parts.length?'\n'+parts.join('\n'):'');
+  return (prof.name||'Me')+"'s week\nTraining days: "+n+"\nStretch days: "+stretchWeek(today).filter(x=>x.on).length+"\nStreak: "+st+' days\nRank: '+rankOf(xp())[0]+' ('+xp()+' XP)'+(parts.length?'\n'+parts.join('\n'):'');
 }
 function renderHist(){
   $('weekMsg').textContent=weekMsg();
   const ks=keys().filter(k=>trained(data[k])||TESTS.some(t=>sv(data[k],t.k)!=null)).reverse();
   $('hist').innerHTML=ks.length?ks.map(k=>{const d=data[k];const s=TESTS.filter(t=>sv(d,t.k)!=null).map(t=>t.n.split(' (')[0].split(' in ')[0].split(',')[0]+' '+sv(d,t.k)).join(', ');
-    return `<li><div><b>${pd(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b><br><span>${d.blocks.map(b=>SHORT[b]).join(', ')}</span></div><span>${(d.done||[]).length} done${s?'<br>'+esc(s):''}</span></li>`}).join(''):'<li>Nothing logged yet. Tick boxes on the Today tab.</li>';
+    return `<li><div><b>${pd(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b><br><span>${d.blocks.concat(stretched(d)&&!d.blocks.includes('mob')?'mob':[]).map(b=>SHORT[b]).join(', ')}</span></div><span>${(d.done||[]).length} done${s?'<br>'+esc(s):''}</span></li>`}).join(''):'<li>Nothing logged yet. Tick boxes on the Today tab.</li>';
 }
 const RD=[1,2,3,4,5,6,0];
 function renderMore(){
@@ -802,7 +840,7 @@ function drawGo(){
   const d=day(sel),x=glist[gi];
   $('gBlock').textContent=BLOCKS[x.b].name;$('gStep').textContent=(gi+1)+' of '+glist.length;
   $('gDots').innerHTML=glist.map((y,i)=>`<i class="${i===gi?'c':d.done.includes(y.id)?'d':''}"></i>`).join('');
-  $('gBody').innerHTML=`<h2>${x.it[0]}</h2><div class="sets">${x.it[1]}</div>${howHtml(x.it[0])}<div class="rest"><button class="line" id="gRest">Rest 60 s</button><b id="gRestT"></b></div>`;show3();
+  $('gBody').innerHTML=`<h2>${x.it[0]}</h2><div class="sets">${x.it[1]}</div>${howHtml(x.it[0])}<div class="rest">${x.id===STRETCH?'<button class="line" id="gStretch">Follow the timer</button>':'<button class="line" id="gRest">Rest 60 s</button><b id="gRestT"></b>'}</div>`;show3();
   $('gBack').disabled=gi===0;$('gDone').textContent=gi===glist.length-1?'Done, finish':'Done, next';
   clearInterval(restT);$('gBody').scrollTop=0;window.scrollTo(0,0);$('goView').scrollTop=0;
 }
@@ -812,7 +850,49 @@ $('gBack').addEventListener('click',()=>{if(gi>0){gi--;drawGo()}});
 $('gClose').addEventListener('click',closeGo);
 $('goView').addEventListener('click',e=>{if(e.target.id!=='gRest')return;let n=60;clearInterval(restT);$('gRestT').textContent=n;beep(880,120);restT=setInterval(()=>{n--;const el=$('gRestT');if(!el){clearInterval(restT);return}el.textContent=n>0?n:'Go!';if(n<=0){clearInterval(restT);beep(440,500)}},1000)});
 $('startGo').addEventListener('click',()=>{const d=day(sel);if(full(d))$('list').scrollIntoView({behavior:RM?'auto':'smooth'});else if(d.blocks[0]==='game')edit(d=>{if(!d.done.includes('game:0'))d.done.push('game:0')});else openGo()});
-addEventListener('keydown',e=>{if($('goView').hidden)return;if(e.key==='Escape')closeGo();if(e.key==='ArrowRight')$('gSkip').click();if(e.key==='ArrowLeft')$('gBack').click()});
+addEventListener('keydown',e=>{if($('goView').hidden||!$('stView').hidden)return;if(e.key==='Escape')closeGo();if(e.key==='ArrowRight')$('gSkip').click();if(e.key==='ArrowLeft')$('gBack').click()});
+
+/* daily stretch: 6 stretches, 30 s each side, with time to get into place */
+const SMOVES=[['Hip flexor','Hip flexor stretch','Kneel on one knee and push your hips forward'],['Hamstring','Hamstring stretch','Heel on a bench or chair, lean in with a flat back'],['Groin','Side lunge stretch','Wide feet, bend one knee and sit into it'],['Calf','Calf stretch','Hands on the wall, back heel stays down'],['Quad','Quad stretch','Hold something steady and pull your heel up behind you'],['Glute','Figure-4 stretch','On your back, ankle on the other knee, pull your legs in']];
+const HOLD=30,SN=SMOVES.length*2;
+const st={i:0,hold:false,end:0,left:0,run:false,held:0,k:'',iv:null,lock:null,last:0};
+const stReady=()=>st.i%2?5:10;
+function stFig(){const s=$('stBody').querySelector('.stage3');if(s)FIG.show(s,SMOVES[st.i>>1][1])}
+function stLock(on){try{if(on){if(!st.lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if($('stView').hidden||st.lock)l.release();else{st.lock=l;l.addEventListener('release',()=>{if(st.lock===l)st.lock=null})}}).catch(()=>{})}else if(st.lock){st.lock.release();st.lock=null}}catch(e){}}
+function stShow(){
+  const m=SMOVES[st.i>>1];let three=false;try{three=FIG.ok()&&FIG.has(m[1])}catch(e){}
+  $('stStep').textContent='Stretch '+((st.i>>1)+1)+' of '+SMOVES.length;
+  $('stDots').innerHTML=Array.from({length:SN},(x,i)=>`<i class="${i===st.i?'c':i<st.i?'d':''}"></i>`).join('');
+  $('stBody').innerHTML=`<h2>${m[0]}</h2><div class="sets">${m[2]}</div><div class="sclock"><span id="stSay" role="status"></span><b id="stNum"></b></div>${three?'<div class="stage3"></div>':''}`;
+  if(three)stFig();$('stBack').disabled=st.i===0;stDraw();
+}
+function stDraw(){const n=Math.ceil(st.left/1000),side=st.i%2?'other side':'first side',t=st.hold?'Hold, '+side:st.i%2?'Switch sides':'Get into place';if($('stSay').textContent!==t)$('stSay').textContent=t;$('stNum').textContent=n;$('stPause').textContent=st.run?'Pause':'Keep going'}
+function stPhase(hold){st.hold=hold;st.left=(hold?HOLD:stReady())*1000;st.end=Date.now()+st.left;st.last=0}
+function stGoTo(i){st.i=i;stPhase(false);stShow()}
+function stTickOn(){
+  if(!st.run)return;st.left=Math.max(0,st.end-Date.now());const n=Math.ceil(st.left/1000);
+  if(st.left<=0){
+    if(!st.hold){stPhase(true);beep(880,200)}
+    else{st.held++;beep(440,450);if(st.i===SN-1){stFinish();return}stGoTo(st.i+1);return}
+  }else if(st.hold&&n<=3&&n!==st.last){st.last=n;beep(660,70)}
+  stDraw();
+}
+function stRun(on){st.run=on;if(on)st.end=Date.now()+st.left;stLock(on);stDraw()}
+function stOpen(){st.k=sel;st.held=0;$('stView').hidden=false;document.body.style.overflow='hidden';stGoTo(0);stRun(true);beep(880,120);clearInterval(st.iv);st.iv=setInterval(stTickOn,200);$('stClose').focus({preventScroll:true})}
+function stClose(){clearInterval(st.iv);st.run=false;$('stView').hidden=true;stLock(false);$('stBody').innerHTML='';if($('goView').hidden){document.body.style.overflow='';render();$('stGo').focus({preventScroll:true})}else drawGo()}
+function stFinish(){const inGo=!$('goView').hidden;stClose();markStretch(st.k);if(inGo){if(gi<glist.length-1){gi++;drawGo()}else closeGo()}}
+function markStretch(k){if(!stretched(day(k)))toast('Stretch done. +10 XP');else toast('Stretch done');edit(d=>{if(!d.done.includes(STRETCH))d.done.push(STRETCH)},k)}
+$('stGo').addEventListener('click',stOpen);
+$('stTick').addEventListener('click',()=>{if(stretched(day(sel)))edit(d=>{d.done=d.done.filter(x=>x!==STRETCH)});else markStretch(sel)});
+$('stClose').addEventListener('click',stClose);
+$('stPause').addEventListener('click',()=>stRun(!st.run));
+$('stBack').addEventListener('click',()=>{if(st.i>0)stGoTo(st.i-1)});
+// Skipping to the end only counts when at least half of the holds were done
+$('stSkip').addEventListener('click',()=>{if(st.i<SN-1)stGoTo(st.i+1);else if(st.held>=SN/2)stFinish();else stClose()});
+$('goView').addEventListener('click',e=>{if(e.target.id==='gStretch')stOpen()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stView').hidden)stClose()});
+// the phone drops the screen lock when the app goes to the background
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('stView').hidden&&st.run)stLock(true)});
 
 /* events */
 $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;part='';openH.clear();render()}});
