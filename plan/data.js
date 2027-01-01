@@ -104,8 +104,12 @@ const STEPS={
   walk:[15,20,25,30,35,40],
   long:[25,30,35,40,50,60]
 };
-const WEEK=['steady','walk','row','ball','hill','long','yoga']; // Monday to Sunday. Every second week, steady becomes mix.
+// Four workouts a week: three active days and one yoga day. The days are chosen in the app (0 is Monday).
+const DAYS0={cardio:[0,2,5],yoga:6};
+// What the first, second and third active day of the week are. Lists take turns, one per week.
+const CARDIO=[['steady','hill','mix'],['row'],['ball','long']];
 const KIND={
+  rest:['Rest day','No workout today. Short walks after meals are plenty.'],
   steady:['Steady treadmill walk','One comfortable pace. Good for a show or a podcast.'],
   mix:['Brisk and easy mix','Short brisk bits with easy walking between. Time flies.'],
   hill:['Hill walk','The treadmill does the hills. Your legs get stronger, no weights.'],
@@ -114,7 +118,7 @@ const KIND={
   after:['After-meal walk','Ten easy minutes. Around the block, or on the treadmill.'],
   walk:['Outdoor walk','Any route you like. Music, a friend or a dog all welcome.'],
   long:['Long weekend walk','Pick somewhere nice and bring someone along.'],
-  yoga:['Easy yoga','Slow and beginner friendly. Good for a rest day, and always optional.'],
+  yoga:['Easy yoga','Slow and beginner friendly. Your calm workout of the week.'],
   yoga2:['Standing yoga','A bit more balance and leg work, still no equipment.'],
   sleep:['Bedtime yoga','Quiet poses on the floor or the bed. Put the phone away after.'],
   flex:['Full-body stretch','Every big muscle, one at a time. Best after a walk, a row or volleyball.'],
@@ -147,8 +151,8 @@ const CALM={
 const EXTRA=[['Sit to stand','Stand up from a chair, then sit back down slowly.'],['Wall push-ups','Hands on a wall, bend and straighten your arms.'],['Calf raises','Hold a chair. Up on your toes, slowly down.'],['Glute bridges','Lie down with knees bent. Lift your hips, then lower.'],['March on the spot','Lift your knees and swing your arms.']];
 const HABITS=[['walk','10-minute walk after a meal','Moving after eating helps your body use the sugar.'],['water','Water as my main drink','Plain or sparkling both count.'],['veg','Veggies at two meals','Raw, frozen or cooked.'],['bfast','Ate breakfast','Even a quick one.'],['sleep','Screens off an hour before bed','Teens need 8 to 10 hours of sleep.']];
 const BALL=[['Warm up','Jog on the spot, swing your arms, and side-shuffle across the room.'],['Passing','Forearms together, bend your knees. Bump the ball to yourself or off the wall.'],['Setting','Hands above your forehead in a triangle. Set to yourself or the wall.'],['Footwork','Shuffle left and right, then sprint to an imaginary net.'],['Serving arm','Toss and hit with an open hand at a spot on the wall. No wall? Practise just the toss.'],['Cool down','Walk around, then roll your shoulders and wrists.']];
-// Reminders: [key, calendar title, default time, minutes, days, on at first]
-const REMIND=[['work','Workout time','16:30',30,'MO,TU,WE,TH,FR,SA',true],['b','Walk after breakfast','08:00',10,'SA,SU',false],['l','Walk after lunch','12:45',10,'MO,TU,WE,TH,FR,SA,SU',true],['d','Walk after dinner','18:45',10,'MO,TU,WE,TH,FR,SA,SU',true]];
+// Reminders: [key, calendar title, default time, minutes, days, on at first]. Workout days come from the days chosen in the app.
+const REMIND=[['work','Workout time','16:30',30,'',true],['b','Walk after breakfast','08:00',10,'SA,SU',false],['l','Walk after lunch','12:45',10,'MO,TU,WE,TH,FR,SA,SU',true],['d','Walk after dinner','18:45',10,'MO,TU,WE,TH,FR,SA,SU',true]];
 // The family menu: the same four-week rotation as the Garage Gym page (../for-two/). If that page's menu changes, change it here too.
 // Amounts are one teen portion. Grains are larger than on the Garage Gym page because teens are still growing.
 const FAM0='2026-12-28', FAMKIND=['batch','fish','batch','fish','batch','easy','batch'];
