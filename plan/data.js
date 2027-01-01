@@ -104,7 +104,7 @@ const STEPS={
   walk:[15,20,25,30,35,40],
   long:[25,30,35,40,50,60]
 };
-const WEEK=['steady','walk','row','ball','hill','long','stretch']; // Monday to Sunday. Every second week, steady becomes mix.
+const WEEK=['steady','walk','row','ball','hill','long','yoga']; // Monday to Sunday. Every second week, steady becomes mix.
 const KIND={
   steady:['Steady treadmill walk','One comfortable pace. Good for a show or a podcast.'],
   mix:['Brisk and easy mix','Short brisk bits with easy walking between. Time flies.'],
@@ -114,10 +114,36 @@ const KIND={
   after:['After-meal walk','Ten easy minutes. Around the block, or on the treadmill.'],
   walk:['Outdoor walk','Any route you like. Music, a friend or a dog all welcome.'],
   long:['Long weekend walk','Pick somewhere nice and bring someone along.'],
-  stretch:['Rest day and stretch','Rest is part of the plan. The stretch is optional.'],
+  yoga:['Easy yoga','Slow and beginner friendly. Good for a rest day, and always optional.'],
+  yoga2:['Standing yoga','A bit more balance and leg work, still no equipment.'],
+  sleep:['Bedtime yoga','Quiet poses on the floor or the bed. Put the phone away after.'],
+  flex:['Full-body stretch','Every big muscle, one at a time. Best after a walk, a row or volleyball.'],
+  stretch:['Quick stretch','The short version for after a workout.'],
   extra:['Five easy moves','Optional. No equipment, just you and a chair.']
 };
-const STRETCH=[['Calf stretch, left','Hands on a wall, left leg back, heel down.'],['Calf stretch, right','Swap legs. Keep the back heel down.'],['Front of thigh, left','Hold a chair. Bring your left heel toward your bottom.'],['Front of thigh, right','Swap legs. Stand tall.'],['Back of legs','Sit with legs out. Reach forward until you feel a mild stretch.'],['Shoulders and breathing','Roll your shoulders back. Breathe slowly.']];
+// Pose pictures: [head x, head y, lines]. Drawn on a 120 by 92 box with the floor at 87.
+const POSE={
+  stand:[60,16,'M52 87L60 52L68 87M60 52V26M50 52L60 30L70 52'], reach:[60,20,'M54 87L60 52L66 87M60 52V30M48 6L60 32L72 6'],
+  cat:[28,68,'M40 87V60Q60 36 80 60V86H100'], cow:[27,50,'M40 87V59Q60 76 80 58V86H100'],
+  child:[43,78,'M72 86H98L92 72Q70 58 50 76L20 86'], dog:[46,74,'M94 87L64 36L24 87'],
+  lunge:[61,24,'M106 86H86L64 64L40 60V87M64 64L61 34M54 10L61 36L66 10'], warrior:[60,20,'M28 87L32 58L62 58L100 87M60 58V30M22 36H98'],
+  tree:[60,20,'M60 87V54L80 64L62 72M60 54V30M60 34L46 20L60 4L74 20L60 34'], cobra:[35,46,'M108 86L62 84Q44 82 39 58M40 62L32 87'],
+  bridge:[18,80,'M28 82L60 62L84 60V87M30 85H58'], fold:[83,58,'M44 82H108V70M44 82Q48 56 74 62L102 76'],
+  butter:[60,34,'M60 78V46M60 78L32 72L58 86M60 78L88 72L62 86M58 84L46 64L60 50L74 64L62 84'], twist:[60,34,'M60 78V46M60 78L36 84H74M60 78L84 84H48M60 50L34 72M60 50L86 82'],
+  sit:[60,34,'M60 78V46M60 78L36 84H74M60 78L84 84H48M36 76L46 62L60 50L74 62L84 76'], neck:[67,36,'M60 78V46M60 78L36 84H74M60 78L84 84H48M36 76L46 62L60 50L74 62L84 76'],
+  knees:[18,79,'M28 82H62L58 58L80 60M34 80L60 62'], wall:[28,80,'M92 8V87M38 83H86L88 24M42 86H60'], rest:[16,80,'M26 83H108M32 86H58'],
+  lietwist:[18,78,'M28 82H62L76 66L94 84M36 82L34 62'],
+  calf:[41,27,'M22 8V87M24 42L45 38L60 58L46 68L48 87M60 58L92 87'], quad:[60,16,'M60 87V52L62 70L82 62M60 52V26M60 30L82 60M60 30L36 42'],
+  side:[75,22,'M52 87L60 54L68 87M60 54Q62 40 68 32M67 34L92 12M67 34L58 52'], cross:[60,16,'M52 87L60 52L68 87M60 52V26M60 30L36 32M60 30L48 42L46 28'], chest:[58,16,'M54 87L60 52L66 87M60 52L58 26M58 30L74 44L84 52']
+};
+// Yoga and stretch sessions: [picture, name, seconds, how to]. The seconds include getting into the pose.
+const CALM={
+  yoga:[['sit','Sit and breathe',60,'Sit cross-legged, on a cushion if you like. Breathe in through your nose and out slowly.'],['neck','Neck stretch',40,'Let one ear drop toward your shoulder. Switch sides halfway.'],['cat','Cat',40,'On hands and knees, breathe out and round your back up.'],['cow','Cow',40,'Breathe in, let your belly drop and look forward. Go back and forth.'],['child','Child\'s pose',60,'Sit back on your heels and reach forward. Rest your forehead down.'],['dog','Downward dog',45,'Lift your hips high. Bent knees are fine.'],['lunge','Low lunge, left',45,'Left foot forward, right knee down. Reach up, or keep your hands on your thigh.'],['lunge','Low lunge, right',45,'Switch legs. Put a folded towel under your knee if it is sore.'],['cobra','Baby cobra',40,'Lie on your front. Lift your chest a little, elbows close.'],['bridge','Bridge',45,'On your back with knees bent. Press your feet down and lift your hips.'],['butter','Butterfly',50,'Sit with the soles of your feet together. Let your knees relax.'],['rest','Rest',90,'Lie on your back, arms loose. Nothing to do but breathe.']],
+  yoga2:[['stand','Stand tall',40,'Feet under your hips, arms loose. Take slow breaths.'],['reach','Reach up',40,'Breathe in and reach up. Breathe out and lower. Repeat.'],['side','Side bend',50,'One arm overhead, lean gently. Switch sides halfway.'],['dog','Downward dog',50,'Hips high. Pedal your feet, one heel at a time.'],['lunge','Low lunge, left',45,'Left foot forward, right knee down. Reach up.'],['lunge','Low lunge, right',45,'Switch legs.'],['warrior','Warrior, left',50,'Wide step. Bend your left knee over your ankle and stretch your arms out.'],['warrior','Warrior, right',50,'Turn and bend your right knee.'],['tree','Tree, left',45,'Stand on your left leg. Rest the other foot on your calf, never on your knee. Hold a wall if you wobble.'],['tree','Tree, right',45,'Switch legs. Wobbling is normal.'],['child','Child\'s pose',60,'Sit back, reach forward and rest.'],['fold','Seated forward fold',50,'Legs out, knees soft. Reach toward your shins.'],['twist','Seated twist',60,'Sit tall and turn gently. Switch sides halfway.'],['rest','Rest',90,'Lie down and let everything go loose.']],
+  sleep:[['sit','Slow breathing',60,'Breathe in for 4 counts and out for 6. Keep it comfortable.'],['neck','Neck stretch',40,'Ear toward shoulder. Switch sides halfway.'],['child','Child\'s pose',70,'Rest your forehead on the bed or a pillow.'],['knees','Knees to chest',50,'On your back, hug your knees and rock a little.'],['lietwist','Lying twist',80,'Let both knees fall to one side. Switch sides halfway.'],['wall','Legs up the wall',100,'Scoot close to a wall and rest your legs on it.'],['rest','Rest',80,'Lie still and let your breathing slow down.']],
+  flex:[['calf','Calf, left',40,'Hands on a wall, left leg back, heel down.'],['calf','Calf, right',40,'Switch legs. Keep the back heel down.'],['quad','Front of thigh, left',40,'Hold a wall. Bring your left heel toward your bottom.'],['quad','Front of thigh, right',40,'Switch legs. Knees close together.'],['lunge','Front of hip, left',40,'Kneel on your left knee, right foot forward. Ease your hips forward.'],['lunge','Front of hip, right',40,'Switch legs.'],['side','Side stretch',50,'One arm overhead, lean gently. Switch sides halfway.'],['cross','Shoulders',50,'Pull one arm across your chest. Switch halfway. Great after volleyball.'],['chest','Chest',40,'Clasp your hands behind you and lift your chest.'],['fold','Back of legs',50,'Sit with your legs out and reach forward. Soft knees.'],['butter','Inner thighs',45,'Soles of your feet together. Let your knees relax.'],['twist','Back',60,'Sit tall and turn gently. Switch sides halfway.'],['child','Child\'s pose',45,'Sit back, reach forward and breathe.']],
+  stretch:[['calf','Calf stretch, left',40,'Hands on a wall, left leg back, heel down.'],['calf','Calf stretch, right',40,'Switch legs. Keep the back heel down.'],['quad','Front of thigh, left',40,'Hold a chair. Bring your left heel toward your bottom.'],['quad','Front of thigh, right',40,'Switch legs. Stand tall.'],['fold','Back of legs',40,'Sit with your legs out. Reach forward until you feel a mild stretch.'],['cross','Shoulders',40,'Pull one arm across your chest. Switch halfway.']]
+};
 const EXTRA=[['Sit to stand','Stand up from a chair, then sit back down slowly.'],['Wall push-ups','Hands on a wall, bend and straighten your arms.'],['Calf raises','Hold a chair. Up on your toes, slowly down.'],['Glute bridges','Lie down with knees bent. Lift your hips, then lower.'],['March on the spot','Lift your knees and swing your arms.']];
 const HABITS=[['walk','10-minute walk after a meal','Moving after eating helps your body use the sugar.'],['water','Water as my main drink','Plain or sparkling both count.'],['veg','Veggies at two meals','Raw, frozen or cooked.'],['bfast','Ate breakfast','Even a quick one.'],['sleep','Screens off an hour before bed','Teens need 8 to 10 hours of sleep.']];
 const BALL=[['Warm up','Jog on the spot, swing your arms, and side-shuffle across the room.'],['Passing','Forearms together, bend your knees. Bump the ball to yourself or off the wall.'],['Setting','Hands above your forehead in a triangle. Set to yourself or the wall.'],['Footwork','Shuffle left and right, then sprint to an imaginary net.'],['Serving arm','Toss and hit with an open hand at a spot on the wall. No wall? Practise just the toss.'],['Cool down','Walk around, then roll your shoulders and wrists.']];
