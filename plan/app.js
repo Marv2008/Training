@@ -12,10 +12,15 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const dt=i=>{const[y,m,d]=i.split('-').map(Number);return new Date(y,m-1,d,12)};
 const add=(i,n)=>{const d=dt(i);d.setDate(d.getDate()+n);return iso(d)};
 const diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
-const dow=i=>(dt(i).getDay()+6)%7, mon=i=>add(i,-dow(i)), today=()=>iso(new Date());
+const dow=i=>(dt(i).getDay()+6)%7, wk=i=>add(i,-dt(i).getDay()), bySun=(p,q)=>(p+1)%7-(q+1)%7, today=()=>iso(new Date());
 const fmt=(i,o)=>dt(i).toLocaleDateString(undefined,o);
-if(!S.start){const t=today();S.start=dow(t)>2?add(mon(t),7):mon(t)}   // opened late in the week: week 1 runs on through next week
-const weekNo=i=>Math.max(1,Math.floor(diff(mon(i),S.start)/7)+1), step=i=>Math.min(5,Math.floor((weekNo(i)-1)/2));
+const late=(p,q)=>p>q?p:q;
+function setStart(s){const t=today(),w=wk(t),ok=x=>/^\d{4}-\d\d-\d\d$/.test(x||'');
+ if(!ok(s.start)){s.first=late(w,PLAN0);s.start=w<PLAN0?PLAN0:dt(t).getDay()>3?add(w,7):w}   // opened late in a week: week 1 runs on through the next one
+ s.start=wk(s.start);if(!ok(s.first))s.first=late(s.start,PLAN0)>t?PLAN0:late(wk(t),PLAN0);return s}
+setStart(S);
+const weekNo=i=>Math.max(1,Math.floor(diff(wk(i),S.start)/7)+1), step=i=>Math.min(5,Math.floor((weekNo(i)-1)/2));
+const before=i=>i<S.first, ref=()=>late(today(),S.first);
 const day=i=>S.days[i]||{}, edit=i=>S.days[i]??={};
 // ---------- walking plan ----------
 const speed=k=>{k+=S.pace*.5;const f=x=>(S.unit==='mi'?x/1.609:x).toFixed(1);return f(k-.3)+' to '+f(k+.3)};
@@ -36,7 +41,7 @@ function plan(type,i){
  if(type==='hill'){const[r,inc]=STEPS.hill[s];for(let x=0;x<r;x++)a.push(seg('Hill',3,4.3,inc,'Small steps. Try not to hang on to the rails.'),seg('Flat',2,4.3,0,'Bring the incline back to 0.'))}
  a.push(COOL());return a}
 const mins=segs=>Math.round(segs.reduce((a,x)=>a+x.t,0)/60);
-const typeFor=i=>{if(day(i).type)return day(i).type;const g=dow(i),x=S.cardio.indexOf(g);return g===S.yday?'yoga':x<0?'rest':CARDIO[x][(weekNo(i)-1)%CARDIO[x].length]};
+const typeFor=i=>{if(day(i).type)return day(i).type;if(before(i))return'rest';const g=dow(i),x=[...S.cardio].sort(bySun).indexOf(g);return g===S.yday?'yoga':x<0?'rest':CARDIO[x][(weekNo(i)-1)%CARDIO[x].length]};
 const SMALL=['after','stretch','flex','extra'], worked=i=>(day(i).done||[]).some(x=>!SMALL.includes(x.type)), inWeek=m=>[0,1,2,3,4,5,6].filter(x=>worked(add(m,x))).length, goal=()=>S.cardio.length+1;
 const moved=i=>(day(i).done||[]).reduce((a,x)=>a+x.min,0);
 const pose=(k,c='')=>POSE[k]?`<svg class="pose ${c}" viewBox="0 0 120 92" aria-hidden="true"><path class="fl" d="M4 90H116"/><path d="${POSE[k][2]}"/><circle cx="${POSE[k][0]}" cy="${POSE[k][1]}" r="8"/></svg>`:'';
@@ -60,14 +65,14 @@ const chips=(act,list,on)=>`<div class="wrap">${list.map(([v,l])=>`<button class
 const barsFor=segs=>{const big=Math.max(...segs.map(x=>(x.k||x.e||4)+(x.inc||0)*.5));return`<div class="bar" aria-hidden="true">${segs.map(x=>{const v=(x.k||x.e||4)+(x.inc||0)*.5;return`<i class="${v>=4.6?'hi':''}" style="flex:${x.t};height:${Math.round(v/big*100)}%"></i>`}).join('')}</div>`};
 // ---------- Today ----------
 const PY=[62,74,60,72,56,68,54];
-function hero(){const m=mon(sel),h=new Date().getHours(),t=today();
+function hero(){const m=wk(sel),h=new Date().getHours(),t=today();
  return`<section class="hero"><i class="sun"></i><svg viewBox="0 0 700 190" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--h1)" d="M0 75C120 10 210 20 320 70S560 20 700 55V190H0z"/><path fill="var(--h2)" d="M0 100C140 60 260 110 390 85S600 50 700 80V190H0z"/><path fill="var(--h3)" d="M0 165C180 130 300 185 460 160S640 140 700 150V190H0z"/><path fill="none" stroke="var(--path)" stroke-width="24" vector-effect="non-scaling-stroke" d="M-20 105 L50 ${y(0)} ${PY.slice(1).map((_,x)=>`C${100+x*100} ${y(x)} ${100+x*100} ${y(x+1)} ${150+x*100} ${y(x+1)}`).join(' ')} L720 70"/></svg>
- <div class="t"><h1>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}</h1><p>${sel===t?'Today':fmt(sel,{weekday:'long'})}, week ${weekNo(sel)>12?'12 and beyond':weekNo(sel)+' of 12'}. ${inWeek(m)} of ${goal()} workouts done</p></div>
+ <div class="t"><h1>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${S.name?', '+esc(S.name):''}</h1><p>${before(sel)?'Your plan starts '+fmt(S.first,{weekday:'long',month:'long',day:'numeric'}):(sel===t?'Today':fmt(sel,{weekday:'long'}))+', week '+(weekNo(sel)>12?'12 and beyond':weekNo(sel)+' of 12')+'. '+inWeek(m)+' of '+goal()+' workouts done'}</p></div>
  ${PY.map((p,x)=>{const i=add(m,x),n=moved(i);return`<button class="st ${n?'ok':typeFor(i)==='rest'?'rst':''} ${i===sel?'sel':''}" style="left:${(x+.5)*100/7}%;top:${p+8}%" ${a('sel',i)} aria-label="${fmt(i,{weekday:'long',month:'long',day:'numeric'})}${n?', moved '+n+' minutes':''}" ${pr(i===sel)}>${fmt(i,{weekday:'short'}).slice(0,3)}<b>${dt(i).getDate()}</b></button>`}).join('')}</section>`}
 // stones sit at a % of the 300px hero; the same height inside the 190px drawing:
 const y=x=>Math.round(((PY[x]+8)/100*300)-110);
 function moveCard(i){const t=typeFor(i),p=plan(t,i),d=day(i).done||[],n=moved(i),fut=i>today();
- if(t==='rest')return`<section class="move"><div><h2>${KIND.rest[0]}</h2><p class="s" style="color:var(--ink)">${KIND.rest[1]}</p></div>${d.length?`<p><b>${n} minutes done.</b> ${d.map(x=>esc(x.name)).join(', ')}.</p>`:''}<div class="wrap">${fut?'':`<button class="btn" ${a('start','after')}>Take a 10-minute walk</button>`}<button class="btn b2" ${a('swapmove',i)}>Do a workout instead</button></div></section>`;
+ if(t==='rest')return`<section class="move"><div><h2>${before(i)?'Get ready':KIND.rest[0]}</h2><p class="s" style="color:var(--ink)">${before(i)?'Workouts start '+fmt(S.first,{weekday:'long'})+'. Until then, try a short walk after a meal.':KIND.rest[1]}</p></div>${d.length?`<p><b>${n} minutes done.</b> ${d.map(x=>esc(x.name)).join(', ')}.</p>`:''}<div class="wrap">${fut?'':`<button class="btn" ${a('start','after')}>Take a 10-minute walk</button>`}<button class="btn b2" ${a('swapmove',i)}>Do a workout instead</button></div></section>`;
  return`<section class="move"><div><h2>${KIND[t][0]}</h2><p class="s" style="color:var(--ink)">${mins(p)} minutes. ${KIND[t][1]}</p></div>${barsFor(p)}
  ${d.length?`<p><b>${n} minutes done.</b> ${d.map(x=>esc(x.name)).join(', ')}.</p>`:''}
  <div class="wrap">${fut?'<p class="s">You can start this one on the day.</p>':`<button class="btn" ${a('start',t)}>${d.length?'Go again':'Start'}</button>${d.some(x=>x.type===t)?'':`<button class="btn b2" ${a('did',t)}>I did it</button>`}`}<button class="btn b2" ${a('swapmove',i)}>Swap</button></div></section>`}
@@ -84,9 +89,9 @@ function vToday(){const d=day(sel),fut=sel>today();
  <h2>How's your energy?</h2><div class="feel">${['Low','Okay','Good','Great'].map((l,x)=>`<button class="chip" ${a('feel',x+1)} ${pr(d.feel===x+1)}>${l}</button>`).join('')}</div>`}</div>`}
 // ---------- Move ----------
 const dayName=x=>fmt(add('2026-01-05',x),{weekday:'short'});
-const dayChips=(act,on)=>`<div class="dch">${[0,1,2,3,4,5,6].map(x=>`<button class="chip" ${a(act,x)} ${pr(on(x))}>${dayName(x)}</button>`).join('')}</div>`;
-function vMove(){const t=today(),m=mon(t),w=weekNo(t);
- return`<div class="in top"><h1>Your moving plan</h1><p>Week ${Math.min(w,12)} of 12. ${inWeek(m)} of ${goal()} workouts done this week. Sessions get a little longer every two weeks.</p>
+const dayChips=(act,on)=>`<div class="dch">${[6,0,1,2,3,4,5].map(x=>`<button class="chip" ${a(act,x)} ${pr(on(x))}>${dayName(x)}</button>`).join('')}</div>`;
+function vMove(){const t=ref(),m=wk(t),w=weekNo(t);
+ return`<div class="in top"><h1>Your moving plan</h1><p>${before(today())?'Starts '+fmt(S.first,{weekday:'long',month:'long',day:'numeric'})+'. ':''}Week ${Math.min(w,12)} of 12. ${inWeek(m)} of ${goal()} workouts done this week. Sessions get a little longer every two weeks.</p>
  <div class="list">${[0,1,2,3,4,5,6].map(x=>{const i=add(m,x),k=typeFor(i),n=moved(i);return`<button class="item" ${a('goto',i)}><span style="width:44px"><b>${fmt(i,{weekday:'short'})}</b></span><span class="g"><span><b>${KIND[k][0]}</b></span><span class="s">${n?n+' minutes done':k==='rest'?'Short walks after meals':mins(plan(k,i))+' minutes'}</span></span>${n?'<span class="ck" aria-hidden="true"></span>':''}</button>`.replace('<button class="item"',n?'<button class="item" aria-pressed="true"':'<button class="item"')}).join('')}</div>
  <p class="s">Tap a day to change what you do. Team practice counts too.</p>
  <h2>Pick your days</h2><h3>Three active days</h3>${dayChips('cday',x=>S.cardio.includes(x))}<h3>Yoga day</h3>${dayChips('yday',x=>S.yday===x)}<p class="s">Every other day is a rest day. Try to leave a rest day between active days.</p>
@@ -114,9 +119,9 @@ function vFood(){const head=`<div class="in top"><h1>Food</h1><div class="seg">$
  <h2>Three things that help most</h2><ul><li><b>Swap sugary drinks.</b> They raise blood sugar fastest.</li><li><b>Don't skip meals.</b> Regular meals keep your energy steady.</li><li><b>Add fibre or protein to carbs.</b> Apple with peanut butter beats apple juice.</li></ul><p>No food is banned. Birthday cake is for eating. What you do most days is what counts.</p></div>`}
 // ---------- Progress ----------
 function hist(){return Object.keys(S.days).sort().reverse().flatMap(i=>(S.days[i].done||[]).map((x,n)=>({...x,i,n})))}
-function vProg(){const h=hist(),tot=h.reduce((s,x)=>s+x.min,0),dset=new Set(h.map(x=>x.i)),m=mon(today()),w=[5,4,3,2,1,0].map(x=>{const s=add(m,-7*x);let v=0;for(let q=0;q<7;q++)v+=moved(add(s,q));return[s,v,x]}),mx=Math.max(60,...w.map(x=>x[1]));
+function vProg(){const h=hist(),tot=h.reduce((s,x)=>s+x.min,0),dset=new Set(h.map(x=>x.i)),m=wk(today()),w=[5,4,3,2,1,0].map(x=>{const s=add(m,-7*x);let v=0;for(let q=0;q<7;q++)v+=moved(add(s,q));return[s,v,x]}),mx=Math.max(60,...w.map(x=>x[1]));
  const cnt=k=>Object.values(S.days).filter(d=>d.hab?.[k]).length, has=t=>h.some(x=>x.type===t),num=(...t)=>h.filter(x=>t.includes(x.type)).length,made=Object.values(S.days).reduce((n,d)=>n+(d.cook||[]).length,0),ate=Object.values(S.days).reduce((s,d)=>s+Object.values(d.meals||{}).filter(x=>x.ate).length,0);
- const B=[['1','First session',h.length>0],['5','Five days moving',dset.size>=5],['100','100 minutes',tot>=100],['Row','First row',has('row')],['Up','First hill walk',has('hill')],['Ace','Volleyball 5 times',h.filter(x=>x.type==='ball'||x.name==='Volleyball').length>=5],['Chef','Made 5 recipes',made>=5],['10','Ten meal walks',cnt('walk')>=10],['20','20 meals from the plan',ate>=20],['7','Seven water days',cnt('water')>=7],['500','500 minutes',tot>=500],['4','A full week of workouts',[...new Set(h.map(x=>mon(x.i)))].some(x=>inWeek(x)>=4)],['Yoga','Yoga 5 times',num('yoga','yoga2','sleep')>=5],['Flex','10 stretches',num('flex','stretch')>=10],['Zzz','Bedtime yoga 3 times',num('sleep')>=3]];
+ const B=[['1','First session',h.length>0],['5','Five days moving',dset.size>=5],['100','100 minutes',tot>=100],['Row','First row',has('row')],['Up','First hill walk',has('hill')],['Ace','Volleyball 5 times',h.filter(x=>x.type==='ball'||x.name==='Volleyball').length>=5],['Chef','Made 5 recipes',made>=5],['10','Ten meal walks',cnt('walk')>=10],['20','20 meals from the plan',ate>=20],['7','Seven water days',cnt('water')>=7],['500','500 minutes',tot>=500],['4','A full week of workouts',[...new Set(h.map(x=>wk(x.i)))].some(x=>inWeek(x)>=4)],['Yoga','Yoga 5 times',num('yoga','yoga2','sleep')>=5],['Flex','10 stretches',num('flex','stretch')>=10],['Zzz','Bedtime yoga 3 times',num('sleep')>=3]];
  const f=Object.keys(S.days).sort().filter(i=>S.days[i].feel),av=l=>l.reduce((s,i)=>s+S.days[i].feel,0)/l.length, mv=f.filter(i=>moved(i)),no=f.filter(i=>!moved(i));
  return`<div class="in top"><h1>Look how far you've come</h1><div class="nums"><div><b>${tot}</b><span class="s">minutes moved</span></div><div><b>${dset.size}</b><span class="s">days moved</span></div><div><b>${ate}</b><span class="s">plan meals</span></div></div>
  <h2>Minutes each week</h2><div style="display:grid;gap:8px">${w.map(([s,v,x])=>`<div class="wk"><span>${x?fmt(s,{month:'short',day:'numeric'}):'This week'}</span><i style="width:${v/mx*100}%"></i><span>${v} min</span></div>`).join('')}</div><p class="s">Missed a day, or a week? Nothing resets. Just pick up today's session.</p>
@@ -125,9 +130,9 @@ function vProg(){const h=hist(),tot=h.reduce((s,x)=>s+x.min,0),dset=new Set(h.ma
  <h2>Share your week</h2><p>Nobody sees this app's data unless you share it. This copies a short message you can paste into a text.</p><button class="btn b2" ${a('copyweek')}>Copy my week</button>
  <h2>History</h2>${h.length?`<div class="list">${h.slice(0,60).map(x=>`<div class="item"><span class="g"><span>${esc(x.name)}</span><span class="s">${fmt(x.i,{weekday:'short',month:'short',day:'numeric'})}, ${x.min} min</span></span><button class="link" ${a('undo',x.i+'|'+x.n)}>Remove</button></div>`).join('')}</div>`:'<p>Your sessions will show up here after the first one.</p>'}</div>`}
 // ---------- reminders ----------
-const rem=k=>{const r=REMIND.find(x=>x[0]===k),o=S.rem[k]||{};return{k,title:r[1],time:/^\d\d:\d\d$/.test(o.time)?o.time:r[2],min:r[3],days:k==='work'?[...S.cardio,S.yday].sort().map(x=>DOW[x]).join(','):r[4],on:o.on??r[5]}};
+const rem=k=>{const r=REMIND.find(x=>x[0]===k),o=S.rem[k]||{};return{k,title:r[1],time:/^\d\d:\d\d$/.test(o.time)?o.time:r[2],min:r[3],days:k==='work'?[...S.cardio,S.yday].sort(bySun).map(x=>DOW[x]).join(','):r[4],on:o.on??r[5]}};
 const DOW=['MO','TU','WE','TH','FR','SA','SU'], NOTE='Open your daily plan app and tap Start.';
-const when=r=>{let i=today();while(!r.days.split(',').includes(DOW[dow(i)]))i=add(i,1);const[H,M]=r.time.split(':').map(Number),s=dt(i);s.setHours(H,M,0,0);const e=new Date(s.getTime()+r.min*6e4),f=d=>iso(d).replace(/-/g,'')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';return[f(s),f(e)]};
+const when=r=>{let i=r.k==='work'?ref():today();while(!r.days.split(',').includes(DOW[dow(i)]))i=add(i,1);const[H,M]=r.time.split(':').map(Number),s=dt(i);s.setHours(H,M,0,0);const e=new Date(s.getTime()+r.min*6e4),f=d=>iso(d).replace(/-/g,'')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';return[f(s),f(e)]};
 const gcal=r=>{const[s,e]=when(r);return'https://calendar.google.com/calendar/render?'+Object.entries({action:'TEMPLATE',text:r.title,details:NOTE,dates:s+'/'+e,recur:'RRULE:FREQ=WEEKLY;BYDAY='+r.days,ctz:Intl.DateTimeFormat().resolvedOptions().timeZone}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')};
 const ics=()=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My daily plan//EN',...REMIND.map(r=>rem(r[0])).filter(r=>r.on).flatMap(r=>{const[s,e]=when(r);return['BEGIN:VEVENT','UID:dailyplan-'+r.k+'@my-plan','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+s,'DTEND:'+e,'RRULE:FREQ=WEEKLY;BYDAY='+r.days,'SUMMARY:'+r.title,'DESCRIPTION:'+NOTE,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+r.title,'TRIGGER:PT0M','END:VALARM','END:VEVENT']}),'END:VCALENDAR',''].join('\r\n');
 const dayTxt=d=>{const l=d.split(',');return l.length===7?'Every day':l.map(x=>dayName(DOW.indexOf(x))).join(', ')};
@@ -211,7 +216,7 @@ const A={
  calm:v=>open(`<h2>${KIND[v][0]}</h2><p>${mins(plan(v,today()))} minutes. ${KIND[v][1]}</p><button class="btn" ${a('startx',v)}>Start</button><div class="list">${CALM[v].map(([f,n,t,tip])=>`<div class="item">${pose(f,'sm')}<span class="g"><span><b>${n}</b></span><span class="s">${tip}</span></span></div>`).join('')}</div><button class="link" ${a('close')}>Close</button>`),
  other:otherSheet, onm:v=>{oth[0]=v;otherSheet()}, omin:v=>{oth[1]=+v;otherSheet()}, oadd:()=>{log(sel,'other',oth[1],oth[0]);sheet.close();toast('Added. It all counts.');render()},
  close:()=>sheet.close(), repeat:()=>{S.start=add(S.start,7);save();toast('Okay, one more week at this level.');render()},
- ahead:()=>{if(weekNo(today())>=12)return toast("You're already at the top level.");S.start=add(S.start<=mon(today())?S.start:mon(today()),-7);save();render()},
+ ahead:()=>{const r=wk(ref());if(weekNo(r)>=12)return toast("You're already at the top level.");S.start=add(S.start<=r?S.start:r,-7);save();render()},
  pace:v=>{S.pace=+v;save();render()}, unit:v=>{S.unit=v;save();render()},
  ftab:v=>{ftab=v;render(true)}, fday:v=>{fday=v;render()}, got:v=>{S.groc[v]=!S.groc[v];save();render()}, clearshop:()=>{S.groc={};S.bake=[];save();render()},
  copyshop:()=>{const g=groceries();copy(Object.entries(g).map(([x,o])=>x+'\n'+Object.entries(o).filter(([k])=>!S.groc[k]).map(([,q])=>'- '+q.n+' ('+Object.values(q.u).map(u=>u.q+(u.c>1?' ×'+u.c:'')).join(', ')+')').join('\n')).join('\n\n'),'List copied. Paste it in a text or Notes.')},
@@ -220,10 +225,10 @@ const A={
  remon:v=>{const r=rem(v);S.rem[v]={time:r.time,on:!r.on};save();render()},
  ics:async()=>{try{if(dl)await dl.save({filename:'my-plan-reminders.ics',data:ics()});else{const u=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='my-plan-reminders.ics';l.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)}toast('Open the file to add the reminders.')}catch{toast("The file didn't save. Try Google Calendar.")}},
  undo:v=>{const[i,n]=two(v);S.days[i].done.splice(+n,1);save();toast('Removed.');render()},
- copyweek:()=>{const m=mon(today());let t=0,d=0;for(let x=0;x<7;x++){const n=moved(add(m,x));t+=n;d+=n>0}copy(`My week: ${t} minutes of movement over ${d} ${d===1?'day':'days'}.`,'Copied. Paste it in a text.')},
+ copyweek:()=>{const m=wk(today());let t=0,d=0;for(let x=0;x<7;x++){const n=moved(add(m,x));t+=n;d+=n>0}copy(`My week: ${t} minutes of movement over ${d} ${d===1?'day':'days'}.`,'Copied. Paste it in a text.')},
  backup:()=>copy(JSON.stringify(S),'Backup copied. Paste it in Notes.'),
  restore:()=>open(`<h2>Restore a backup</h2><label>Paste it here<textarea id="bk" rows="5"></textarea></label><p class="s">This replaces what is on this phone.</p><button class="btn" ${a('dorestore')}>Restore</button><button class="link" ${a('close')}>Cancel</button>`),
- dorestore:()=>{try{const t=JSON.parse($('#bk').value);if(!t||t.v!==1||typeof t.days!=='object'||!Array.isArray(t.avoid)||!Array.isArray(t.hide)||typeof t.dislike!=='string')throw 0;if(!Array.isArray(t.bake))t.bake=[];t.people=Math.min(6,Math.max(1,+t.people||1));if(!t.rem||typeof t.rem!=='object')t.rem={};if(!t.groc||typeof t.groc!=='object')t.groc={};S=okDays({...blank(),...t,run:null});save();sheet.close();toast('Restored.');render()}catch{toast("That doesn't look like a backup.")}},
+ dorestore:()=>{try{const t=JSON.parse($('#bk').value);if(!t||t.v!==1||typeof t.days!=='object'||!Array.isArray(t.avoid)||!Array.isArray(t.hide)||typeof t.dislike!=='string')throw 0;if(!Array.isArray(t.bake))t.bake=[];t.people=Math.min(6,Math.max(1,+t.people||1));if(!t.rem||typeof t.rem!=='object')t.rem={};if(!t.groc||typeof t.groc!=='object')t.groc={};S=setStart(okDays({...blank(),...t,run:null}));save();sheet.close();toast('Restored.');render()}catch{toast("That doesn't look like a backup.")}},
  pause:()=>{const r=S.run;if(r.at){r.base=el();r.at=0}else{r.at=Date.now();stay()}save();paint()},
  skip:()=>{const r=S.run,e=el();let s=0;for(const g of r.segs){s+=g.t;if(s>e)break}r.skip+=s-e;r.base=s;if(r.at)r.at=Date.now();save();paint()},
  end:finish, donerun:()=>{runD.close();render()}

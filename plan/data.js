@@ -105,6 +105,7 @@ const STEPS={
   long:[25,30,35,40,50,60]
 };
 // Four workouts a week: three active days and one yoga day. The days are chosen in the app (0 is Monday).
+const PLAN0='2027-01-03'; // week 1 starts on this Sunday; weeks run Sunday to Saturday
 const DAYS0={cardio:[0,2,5],yoga:6};
 // What the first, second and third active day of the week are. Lists take turns, one per week.
 const CARDIO=[['steady','hill','mix'],['row'],['ball','long']];
@@ -152,7 +153,7 @@ const EXTRA=[['Sit to stand','Stand up from a chair, then sit back down slowly.'
 const HABITS=[['walk','10-minute walk after a meal','Moving after eating helps your body use the sugar.'],['water','Water as my main drink','Plain or sparkling both count.'],['veg','Veggies at two meals','Raw, frozen or cooked.'],['bfast','Ate breakfast','Even a quick one.'],['sleep','Screens off an hour before bed','Teens need 8 to 10 hours of sleep.']];
 const BALL=[['Warm up','Jog on the spot, swing your arms, and side-shuffle across the room.'],['Passing','Forearms together, bend your knees. Bump the ball to yourself or off the wall.'],['Setting','Hands above your forehead in a triangle. Set to yourself or the wall.'],['Footwork','Shuffle left and right, then sprint to an imaginary net.'],['Serving arm','Toss and hit with an open hand at a spot on the wall. No wall? Practise just the toss.'],['Cool down','Walk around, then roll your shoulders and wrists.']];
 // Reminders: [key, calendar title, default time, minutes, days, on at first]. Workout days come from the days chosen in the app.
-const REMIND=[['work','Workout time','16:30',30,'',true],['b','Walk after breakfast','08:00',10,'SA,SU',false],['l','Walk after lunch','12:45',10,'MO,TU,WE,TH,FR,SA,SU',true],['d','Walk after dinner','18:45',10,'MO,TU,WE,TH,FR,SA,SU',true]];
+const REMIND=[['work','Workout time','17:00',30,'',true],['b','Walk after breakfast','08:00',10,'SA,SU',false],['l','Walk after lunch','12:45',10,'MO,TU,WE,TH,FR,SA,SU',true],['d','Walk after dinner','18:45',10,'MO,TU,WE,TH,FR,SA,SU',true]];
 // The family menu: the same four-week rotation as the Garage Gym page (../for-two/). If that page's menu changes, change it here too.
 // Amounts are one teen portion. Grains are larger than on the Garage Gym page because teens are still growing.
 const FAM0='2026-12-28', FAMKIND=['batch','fish','batch','fish','batch','easy','batch'];
