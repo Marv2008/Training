@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My workout plan</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My workout">
+<meta name="theme-color" content="#ffb0d0">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Saira;font-weight:100 900;font-display:swap;src:url(saira.woff2) format("woff2")}
+:root{--bg:#ffb0d0;--iron:#ffd0e3;--char:#fff0f6;--line:#e58fb4;--ink:#000;--soft:#4a2436;--pink:#c9106a;--deep:#8f0a4a;--red:#c41f1f;--hex:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html{background:var(--bg)}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:17px/1.5 Saira,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-weight:400;text-transform:uppercase;margin:0;text-wrap:balance}
+h1{font-size:clamp(46px,14vw,80px);line-height:.92}h2{font-size:clamp(32px,9vw,54px);line-height:1}h3{font-size:24px;line-height:1.15}
+p{margin:0}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;text-transform:uppercase;font-weight:500;letter-spacing:.2px}
+:focus-visible{outline:3px solid #000;outline-offset:2px}
+a{color:#000;font-weight:700;text-underline-offset:3px}
+[hidden]{display:none!important}
+.w{max-width:720px;margin:auto;padding-inline:16px}
+header .w{padding-block:calc(28px + env(safe-area-inset-top,0px)) 24px}header p{color:var(--soft);margin-top:12px}
+main{padding-bottom:40px;min-height:60vh}
+section{display:none}section.on{display:grid;gap:20px}
+section>h2:not(:first-child){margin-top:20px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.days button{padding:9px 0;background:var(--char);line-height:1.2;font-size:15px}
+.days small{display:block;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--soft)}
+.days .done small{color:var(--pink);font-weight:700}
+.days [aria-pressed=true]{background:#000;color:#fff}.days [aria-pressed=true] small{color:#ffb0d0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.main,.cal a{background:#000;color:#fff;padding:0 20px}
+.alt{background:none;color:#000;border:1px solid #000;padding:0 16px}
+@media(hover:hover){.main:hover,.cal a:hover{background:var(--deep);color:#fff}.alt:hover{background:var(--iron)}}
+button:disabled{opacity:.45;cursor:default}
+.list{background:var(--char);padding:0 16px;list-style:none;margin:0;overflow:hidden}
+.list>li{padding:16px 0;border-top:1px solid var(--line)}.list>li:first-child{border:0}
+.ex{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px}
+.ex input[type=checkbox]{appearance:none;width:36px;height:34px;margin:6px;clip-path:var(--hex);background:#000;cursor:pointer;display:grid;place-items:center}
+.ex input::before{content:"";width:31px;height:29px;clip-path:var(--hex);background:var(--char)}
+.ex input:checked{background:var(--pink)}
+.ex input:checked::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center/100% no-repeat}
+.ex input:focus-visible{background:var(--pink)}
+.ex label b,.pick b{display:block;font-size:18px;font-weight:500;color:#000}
+.ex label,.pick{color:var(--soft)}
+.ex.now{background:var(--iron);margin-inline:-16px;padding-inline:16px!important}
+.pick{background:none;text-align:left;font-weight:400;padding:0;text-transform:none;letter-spacing:0}
+.chk{background:var(--char);display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:12px}.chk button{flex:none}
+.stage{margin-inline:-16px;scroll-margin-top:0;position:relative}
+#fig{height:min(92vw,440px);position:relative}#fig canvas{display:block;width:100%;height:100%;cursor:grab}
+.hexb{position:absolute;right:16px;top:calc(min(92vw,440px) - 60px);width:52px;height:48px;min-height:0;clip-path:var(--hex);background:#000;display:grid;place-items:center;padding:0}
+.hexb::before{content:"";position:absolute;inset:2px;clip-path:var(--hex);background:var(--bg)}
+.hexb i{position:relative;width:14px;height:16px;border:solid #000;border-width:0 4px}
+.hexb[aria-pressed=true] i{width:0;height:0;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#000;margin-left:4px}
+.bar{height:2px;background:var(--line)}.bar i{display:block;height:100%;background:#000}
+.stage .in{padding:18px 16px 4px;display:grid;gap:16px}
+.stage h3{font-size:clamp(34px,10vw,54px);line-height:.98;margin-block:2px 6px}
+#mv p:first-child{color:var(--soft)}
+#steps{margin:0;padding-left:24px;display:grid;gap:6px;font-size:18px}#steps li::marker{color:#000;font-weight:700}
+#more{display:grid;gap:10px}
+.kg{display:flex;gap:12px;align-items:center}
+.ctl{display:grid;grid-template-columns:1fr 2fr;gap:8px}.ctl button{min-height:60px;font-size:18px}
+.timer{background:var(--char);padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.timer output{font-size:38px;line-height:1;font-variant-numeric:tabular-nums;grid-column:1}
+.timer p{order:1;grid-row:1;grid-column:2;font-size:15px;line-height:1.3;color:var(--soft)}
+.timer button{grid-row:1;grid-column:3;background:none;border:1px solid #000;color:#000;padding:0 14px}
+.break{background:var(--iron);margin:0 -16px;padding:16px!important}
+.note{background:var(--char);padding:20px 16px;display:grid;gap:10px}
+.stop{background:var(--red);color:#fff;padding:22px 16px;display:grid;gap:12px}.stop h2{font-size:clamp(40px,12vw,64px);line-height:.95}
+ul.b{margin:0;padding-left:20px;display:grid;gap:8px}
+select,input[type=date],input[type=time],input[type=text]{min-height:48px;border:1px solid #7a4a5e;background:#fff;padding:0 12px;font-size:16px}
+input[type=text]{width:140px}
+#moved:empty{display:none}.wait{min-height:48px;display:flex;align-items:center;color:var(--soft)}
+.cal{display:grid;gap:12px}
+.cal a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;text-decoration:none;text-transform:uppercase}
+.cal .in{display:flex;gap:10px;flex-wrap:wrap}.cal .in label{flex:1;font-size:15px;color:var(--soft)}.cal .in select,.cal .in input{width:100%;display:block;color:#000;margin-top:4px}
+.wk{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;color:var(--soft)}.wk b{font-size:18px;font-weight:500;text-transform:uppercase;color:#000}
+nav{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav a{display:grid;place-items:center;min-height:62px;color:#000;text-decoration:none;font-size:clamp(13px,3.7vw,15px);text-transform:uppercase}
+nav a[aria-current]{color:var(--pink);box-shadow:inset 0 3px var(--pink)}
+.src{font-size:15px;color:var(--soft)}
+</style></head><body>
+<header><div class="w"><h1>My workout plan</h1><p>Gym, dorm and home, at your own pace.</p></div></header>
+<main><div class="w">
+<section id="v-today">
+ <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+ <div id="session" style="display:grid;gap:16px"></div>
+</section>
+<section id="v-plan">
+ <h2>Three strength days, one yoga and stretch day</h2>
+ <p>Regular strength work with steady eating is what keeps weight level while muscles firm up. Missed a day? Skip it. Don't double up. The dorm workout needs no gym, so it works at home too. To move a day, open <a href="#reminders">Reminders</a>.</p>
+ <ul class="list" id="week"></ul>
+ <h2>How the eight weeks build</h2>
+ <ul class="list" id="build"></ul>
+ <div class="note"><h3>How hard it should feel</h3><p>Aim for 5 out of 10. You can talk in full sentences, and you finish each set feeling you could do about 4 more. If you can't talk, stop and rest until you can.</p></div>
+ <div class="note"><h3>Food for staying the same weight</h3><ul class="b"><li>This plan needs no calorie cutting. Eat regular meals.</li><li>Have a snack 1 to 2 hours before: banana and peanut butter, yogurt, or toast and eggs.</li><li>Include protein at each meal, such as eggs, chicken, fish, beans, tofu or yogurt.</li><li>Losing weight without trying, or feeling drained for days, is a reason to call your doctor.</li></ul></div>
+</section>
+<section id="v-reminders">
+ <h2>Pick your days and reminders</h2>
+ <p>No class schedule yet? Leave the times empty and come back when you have it. Changing a day here moves it in the whole app.</p>
+ <div class="row"><label for="start"><b>Start date</b></label><input type="date" id="start"></div>
+ <p id="moved" role="status"></p>
+ <div class="note" id="near" hidden><p><b>Two strength days are back to back.</b> Leave a rest day between them if you can.</p></div>
+ <p>Once a time is set, tap <b>Add to Google Calendar</b>. Google Calendar opens with it filled in. <b>Check that it says weekly (daily for water), then tap Save.</b></p>
+ <ul class="list" id="cal"></ul>
+ <div class="note"><h3>Getting the alert on your iPhone</h3><ul class="b"><li>Changed a day or time later? Delete the old event in Google Calendar, then add the new one.</li><li>Sign in with your own Google account when it opens.</li><li>In the saved event, add a notification. 30 minutes before works well.</li><li>In iPhone Settings, open Notifications, then Google Calendar, and allow them.</li><li>If it doesn't say weekly, open the event, tap edit, and set it to repeat.</li></ul></div>
+</section>
+<section id="v-safety">
+ <div class="stop"><h2>Stop and call 911</h2><ul class="b"><li>Chest pain, or trouble breathing that rest doesn't settle</li><li>Collapse, or sudden weakness or numbness</li><li>Severe headache, seizure or sudden vision trouble</li><li>Severe muscle pain or weakness that isn't easing with rest</li></ul><p>Tell them about any health condition you have, first thing.</p></div>
+ <div class="note"><h3>Get medical care the same day</h3><ul class="b"><li>Fever above 38.3°C (101°F): go to emergency or urgent care right away</li><li>Sudden, strong belly pain or a swollen belly: go right away</li><li>Dark or bloody urine: go right away</li><li>Pain that doesn't settle at home: call your doctor</li></ul></div>
+ <h2>Before the first workout</h2>
+ <ul class="list"><li>Show this plan to your doctor and get a yes before you start.</li><li>Ask about any limits for you: weights, yoga poses, heat and cold, and how much water to drink each day.</li><li>Fill in Medical ID in the iPhone Health app, and turn on Show When Locked.</li><li>Tell a roommate or gym friend what the warning signs are. Train with someone when you can.</li></ul>
+ <h2>Every workout</h2>
+ <ul class="list"><li><b>Drink</b> before, during and after. Sip at every rest.</li><li><b>Rest</b> at least 90 seconds between sets, and take the long break in the middle.</li><li><b>Breathe out</b> as you lift. Never hold your breath.</li><li><b>Keep warm, not hot.</b> Wear layers, avoid cold pools and cold wind, dry off quickly, and move indoors in heat.</li><li><b>Skip</b> sprints, HIIT, timed challenges, max lifts and hard workouts at high altitude.</li><li><b>Keep yoga gentle.</b> No hot yoga, headstands, shoulder stands, downward dog or fast breathing.</li><li><b>Take the day off</b> if you have a fever, pain, an infection or poor sleep. Come back at half the sets.</li></ul>
+ <p class="src">This is a general fitness plan and doesn't replace your doctor's advice.</p>
+</section>
+</div></main>
+<nav aria-label="Sections"><div><a href="#today">Today</a><a href="#plan">Plan</a><a href="#reminders">Reminders</a><a href="#safety">Safety</a></div></nav>
+<script src="figure.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='workout-plan-1';
+const N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+// id: [name, reps, moving figure, [three steps], easier swap, uses weight]
+const X={
+legpress:['Leg press','12 reps','Leg press',['Feet hip-width on the plate.','Bend your knees slowly to about 90 degrees.','Push through your heels. Keep knees soft.'],'Chair squat',1],
+chest:['Chest press machine','12 reps','Chest press machine',['Handles level with mid-chest.','Breathe out and press forward.','Come back slowly, shoulders down.'],'Push-up against a wall',1],
+row:['Seated cable row','12 reps','Seated cable row',['Sit tall, arms long.','Pull elbows back, squeeze shoulder blades.','Let the cable out slowly.'],'Lighter weight, same squeeze',1],
+bridge:['Glute bridge','12 reps','Glute bridge',['Lie down, feet flat near your hips.','Breathe out and lift your hips.','Hold one second, lower slowly.'],'Lift only halfway'],
+pulldown:['Lat pulldown','12 reps','Lat pulldown',['Hands wider than your shoulders.','Pull the bar to your upper chest.','Let it rise slowly.'],'Lighter weight',1],
+deadbug:['Dead bug','6 each side','Dead bug',['On your back, arms and knees up.','Breathe out, lower opposite arm and leg.','Come back and switch sides.'],'Move your legs only'],
+squat:['Chair squat','10 reps','Chair squat',['Stand in front of a sturdy chair.','Sit back until you touch the seat.','Push through your heels to stand.'],'Use your hands to stand up'],
+incline:['Desk push-up','8 reps','Desk push-up',['Hands on a desk that will not slide.','Keep your body in one straight line.','Lower your chest, then breathe out and press.'],'Use the wall'],
+bandrow:['One-arm row','10 each side','One-arm dumbbell row',['One knee and hand on the edge of your bed.','Hold a dumbbell or a loaded backpack.','Pull your elbow to your hip, lower slowly.'],'Empty backpack',1],
+clam:['Clamshell','12 each side','Clamshell',['Lie on your side, knees bent.','Keep your feet together, open the top knee.','Lower slowly without rolling back.'],'Open only halfway'],
+birddog:['Bird dog','6 each side','Bird dog',['Hands under shoulders, knees under hips.','Reach the opposite arm and leg.','Keep your back flat, then switch.'],'Move your leg only'],
+calf:['Calf raise','12 reps','Calf raise',['Rest your hands on a wall.','Rise onto your toes.','Hold one second, lower slowly.'],'Do it seated'],
+rdl:['Dumbbell Romanian deadlift','10 reps','Dumbbell Romanian deadlift',['Soft knees, weights by your thighs.','Push your hips back, back flat.','Squeeze your glutes to stand.'],'Same move with no weight',1],
+shoulder:['Seated shoulder press','10 reps','Seated dumbbell shoulder press',['Sit tall, weights at shoulder height.','Breathe out and press up.','Lower slowly to your shoulders.'],'Lighter weights, one arm at a time',1],
+legcurl:['Leg curl machine','12 reps','Leg curl',['Pad just above your heels.','Curl your heels towards you.','Take three seconds to lower.'],'Glute bridge',1],
+facepull:['Cable face pull','12 reps','Face pull',['Cable at head height, step back.','Pull the rope to your face, elbows wide.','Let it out slowly.'],'Lighter weight',1],
+stepup:['Low step-up','8 each side','Low step-up',['Use the bottom stair and hold the rail.','Press through your whole foot to stand.','Step down slowly.'],'March on the spot'],
+pallof:['Cable core press','8 each side','Pallof press',['Stand side-on to the cable.','Press your hands straight out.','Hold two seconds without twisting.'],'Dead bug',1],
+// stretches and yoga: seconds to hold in place of a weight flag, and 1 when there is a left and a right
+e0:['Easy walk','10 minutes','Easy walk',['Walk at a chatting pace.','Go indoors if it is cold or hot.','Sip water on the way.'],'March on the spot',0,600],
+s1:['Calf stretch','25 seconds each side','Calf stretch',['Hands on a wall, one foot back.','Press the back heel into the floor.','Breathe slowly, then switch.'],'',0,25,1],
+s2:['Kneeling hip stretch','25 seconds each side','Kneeling hip stretch',['Kneel on something soft, one foot forward.','Tuck your hips under, ease forward.','Breathe slowly, then switch.'],'Hold a chair for balance',0,25,1],
+s3:['Hamstring stretch','25 seconds each side','Hamstring stretch',['One heel out in front, toes up.','Lean from your hips, back flat.','Stop at a gentle pull, then switch.'],'',0,25,1],
+s4:['Shoulder stretch','25 seconds each side','Shoulder stretch',['Bring one arm across your chest.','Hug it in with your other arm.','Keep your shoulder down, then switch.'],'',0,25,1],
+s5:['Doorway chest stretch','25 seconds','Doorway chest stretch',['Forearms on the door frame.','Step through until you feel a pull.','Breathe out and relax your shoulders.'],'One arm at a time',0,25],
+y1:['Easy seat','1 minute','Easy seat',['Sit tall on a folded towel.','Breathe in for 4, out for 6.','Let your shoulders drop.'],'Sit on a chair',0,60],
+y2:['Butterfly','45 seconds','Butterfly',['Soles of your feet together.','Let your knees drop on their own.','Lean forward a little, back long.'],'',0,45],
+y3:['Cat-cow','1 minute, moving slowly','Cat-cow',['Hands under shoulders, knees under hips.','Breathe in, let your belly drop.','Breathe out, round your back.'],'Do it sitting on a chair',0,60],
+y4:['Low lunge','30 seconds each side','Low lunge',['One knee down on something soft.','Ease your hips forward.','Reach up if it feels good, then switch.'],'Hands on your front thigh',0,30,1],
+y5:['Standing reach','30 seconds','Standing reach',['Stand up slowly, feet under hips.','Reach for the ceiling.','Breathe in tall, breathe out soft.'],'',0,30],
+y6:['Warrior two','30 seconds each side','Warrior two',['Feet wide, turn one foot out.','Bend that knee over your ankle.','Arms long, keep breathing, then switch.'],'Bend your knee less',0,30,1],
+y7:['Seated figure four','40 seconds each side','Seated figure four',['Sit on a chair, ankle on the other knee.','Lean forward with a long back.','Breathe slowly, then switch.'],'Stay sitting upright',0,40,1],
+y8:['Sphinx','45 seconds','Sphinx',['Lie on your front.','Elbows under your shoulders.','Lift your chest gently and breathe.'],'Skip it if your back hurts',0,45],
+y9:['Yoga bridge','45 seconds, moving slowly','Bridge',['On your back, feet flat.','Breathe out and lift your hips.','Lower slowly as you breathe in.'],'Lift only halfway',0,45],
+y10:['Knees to chest','45 seconds','Knees to chest',['On your back, hug your knees in.','Let your lower back spread out.','Breathe slowly.'],'One knee at a time',0,45],
+y11:['Rest','2 minutes','Rest',['Lie still and close your eyes.','Let everything go heavy.','Roll to one side to get up.'],'Cover up with a blanket',0,120],
+};
+const gymWarm='6 minutes: easy bike or treadmill walk, then arm circles, leg swings and 8 slow chair squats.',roomWarm='5 minutes: march on the spot, arm circles, hip circles and cat-cow.',COOL=['s1','s2','s3','s4','s5'];
+// the four sessions. you pick the day of each one; every other day is a rest day
+const W={
+A:{t:'Full body strength',p:'Gym',m:'40 to 55 min',n:55,d:1,warm:gymWarm,a:['legpress','chest','row'],b:['bridge','pulldown','deadbug']},
+B:{t:'Dorm room tone',p:'Dorm',m:'35 to 50 min',n:50,d:3,warm:roomWarm,a:['squat','incline','bandrow'],b:['clam','calf','birddog']},
+C:{t:'Legs, back and shoulders',p:'Gym',m:'40 to 55 min',n:55,d:5,warm:gymWarm,a:['rdl','shoulder','legcurl'],b:['facepull','calf','pallof']},
+Y:{t:'Yoga and stretch',p:'Home',m:'35 min',n:35,d:0,tag:'Yoga',rest:'You should feel a pull, never pain. Use a mat or blanket in a warm room. None of the poses turn you upside down.',easy:['e0','y1','y2','y3','y4','y5','s4','y6','s3','y7','y8','y9','y10','y11']}};
+const REST={t:'Rest day',p:'',m:'Nothing to do',tag:'Rest',rest:'Walking to class counts as movement. If you feel stiff, here is an optional 8-minute stretch.',easy:['y1','y3','s2','y7','y10']};
+const B=[[1,2,'Learn the moves with light weights.','2 sets'],[3,3,'Same weights, one more set if weeks 1 and 2 felt easy.','3 sets'],[4,4,'Lighter week so your body can recover.','2 sets'],[5,7,'If every set feels easy, go up by the smallest weight.','3 sets'],[8,8,'Lighter week, then start again at week 5.','2 sets']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>''+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+const monday=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+let S={start:'2027-02-01',wo:0,ticks:{},kg:{},off:'',slot:{},of:monday()},day=1,today=ymd(new Date()),end=0,tick=0,D=[];
+const slot=k=>({d:W[k]?.d,t:k==='water'?'10:00':'',...S.slot[k]}),WEEK=[1,2,3,4,5,6,0];
+const build=()=>{D=WEEK.reduce((o,d)=>(o[d]={...REST,k:'R'+d},o),[]);for(const k in W)D[slot(k).d]={...W[k],k}};
+const at=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d,12)},begun=()=>today>=S.start.replace(/-/g,'');
+const nice=()=>at(S.start).toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+const open1=()=>{day=begun()?new Date().getDay():WEEK.find(d=>D[d].k[0]!=='R')};
+// week 1 to 8 from the start date, then weeks 5 to 8 again. wo is how far it has been moved
+const week=()=>{const a=at(S.start);a.setDate(a.getDate()-(a.getDay()+6)%7);const m=new Date();m.setHours(12,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);const n=Math.max(1,Math.round((m-a)/6048e5)+1)+S.wo;return n<1?1:n<=8?n:5+(n-9)%4};
+const K=i=>D[day].k+i;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const roll=()=>{if(S.of!==monday()){S.of=monday();S.ticks={}}};
+const setsOf=()=>{const w=week();return +B.find(b=>w>=b[0]&&w<=b[1])[3][0]};
+const ids=d=>D[d].a?['warm',...D[d].a,...D[d].b,...COOL]:D[d].easy?D[d].easy:[];
+const full=d=>ids(d).length>0&&ids(d).every(i=>S.ticks[D[d].k+i]);
+const box=(k,t,sub,more='')=>`<li class="ex"><input type="checkbox" id="t-${k}" data-k="${K(k)}" ${S.ticks[K(k)]?'checked':''}><div><label for="t-${k}"><b>${t}</b>${sub}</label>${more}</div></li>`;
+const reps=id=>X[id][6]?X[id][1]:setsOf()+' sets of '+X[id][1];
+const exer=id=>`<li class="ex ${id===cur?'now':''}" id="r-${id}"><input type="checkbox" id="t-${id}" data-k="${K(id)}" ${S.ticks[K(id)]?'checked':''} aria-label="${X[id][0]} done"><button class="pick" data-pick="${id}" ${id===cur?'aria-current="true"':''}><b>${X[id][0]}</b>${reps(id)}</button></li>`;
+const moves=d=>D[d].a?[...D[d].a,...D[d].b,...COOL]:D[d].easy||[];
+const first=()=>moves(day).find(i=>!S.ticks[K(i)])||moves(day)[0];
+let cur='',side=0,hold=0,was='';
+const dur=()=>X[cur]?.[6]||90,fig=()=>X[cur][2]+(X[cur][7]?(side?', right':', left'):'');
+function stage(){const x=X[cur],M=moves(day),n=M.indexOf(cur);if(!x||!$('stage'))return;
+ const fresh=was!==day+cur;if(fresh){side=0;if(hold){end=0;hold=0;clearInterval(tick)}was=day+cur}
+ if(fresh||!$('tmsg').textContent)$('tmsg').textContent=end?'Breathe slowly and sip some water.':x[7]?'Left side first.':x[6]?'Start when you are in place.':'Rest after every set.';
+ $('mv').innerHTML=`<p>Move ${n+1} of ${M.length}</p><h3>${x[0]}</h3><p><b>${reps(cur)}</b></p>`;
+ $('steps').innerHTML=x[3].map(t=>`<li>${t}</li>`).join('');
+ $('more').innerHTML=(x[4]?`<p><b>Easier:</b> ${x[4]}</p>`:'')+(x[5]?`<div class="kg"><label for="kg-${cur}">Weight used</label><input type="text" id="kg-${cur}" data-kg="${cur}" maxlength="20" autocomplete="off" value="${esc(S.kg[cur]||'')}"></div>`:'');
+ $('prev').disabled=!n;$('next').textContent=S.ticks[K(cur)]?(n<M.length-1?'Next move':'All moves seen'):'Done';$('next').disabled=!!S.ticks[K(cur)]&&n===M.length-1;
+ $('fig').hidden=$('pz').hidden=!FIG.show($('fig'),fig());$('bar').style.width=100*M.filter(i=>S.ticks[K(i)]).length/M.length+'%';
+ document.querySelectorAll('.pick').forEach(b=>{const on=b.dataset.pick===cur;b.closest('li').classList.toggle('now',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});show()}
+function days(){$('days').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button data-d="${d}" aria-pressed="${d===day}" aria-label="${N[d]}, ${D[d].t}${full(d)?', done':''}" class="${full(d)?'done':''}">${N[d].slice(0,3)}<small>${full(d)?'Done':D[d].tag||D[d].p}</small></button>`).join('')}
+function draw(){
+ days();const x=D[day],off=S.off===today&&begun()&&day===new Date().getDay(),isToday=begun()&&day===new Date().getDay();
+ let h=`<div><h2>${x.t}</h2><p>${N[day]}${isToday?', today':''}. ${[x.p,x.m].filter(Boolean).join(', ')}.</p></div>`;
+ if(!begun())h=`<div class="note"><p><b>Your plan starts ${nice()}.</b> Until then, look around and try a move. Days and times can change once you have your class schedule.</p><a href="#reminders" style="color:var(--ink)">Set my days and times</a></div>`+h;
+ if(off)h+=`<div class="note"><h3>Rest today. That is the right call.</h3><p>Drink water, keep warm and take it easy. Check the <a href="#safety" style="color:var(--ink)">warning signs</a> if you have pain or a fever.</p></div><button class="alt" data-off="0">I feel fine after all</button>`;
+ else{
+  if(isToday)h+=`<div class="chk"><p><b>Before you start:</b> no fever, no pain, water bottle full?</p><button class="alt" data-off="1">Not today</button></div>`;
+  if(x.rest)h+=`<p>${x.rest}</p>`;
+  h+=`<div class="stage" id="stage"><div id="fig"></div><button class="hexb" id="pz" data-pz aria-label="Pause the figure" aria-pressed="false"><i></i></button><div class="bar"><i id="bar"></i></div><div class="in"><div id="mv"></div><ol id="steps"></ol><div id="more"></div>
+  <div class="ctl"><button id="prev" class="alt" data-go="-1">Back</button><button id="next" class="main" data-done>Done</button></div><div class="timer"><output id="clock">1:30</output><button id="go" data-rest>Start rest</button><p id="tmsg" role="status"></p></div></div></div>`;
+  if(x.easy)h+=`<ul class="list">${x.easy.map(exer).join('')}</ul>`;
+  else h+=`<div class="row"><label for="week-n"><b>I'm in week</b></label><select id="week-n">${[1,2,3,4,5,6,7,8].map(n=>`<option ${n===week()?'selected':''}>${n}</option>`).join('')}</select></div>
+  <ul class="list">${box('warm','Warm up',x.warm)}${x.a.map(exer).join('')}<li class="break"><b>Water break, 5 minutes.</b> Sit down and drink. Start again only when your breathing is calm.</li>${x.b.map(exer).join('')}<li class="break"><b>Stretch, 5 minutes.</b> Walk slowly first, then hold each one. Finish your water.</li>${COOL.map(exer).join('')}</ul>`;
+  h+=`<div class="row"><p>Ticks clear each Monday and are saved only on this phone.</p><button class="alt" data-clear>Clear this day</button></div>`}
+ if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone)h+='<div class="note"><h3>Make it an app</h3><p>On your iPhone, open this page in Safari. Tap Share, then Add to Home Screen. Do this before you start ticking, because the app keeps its own ticks.</p></div>';
+ $('session').innerHTML=h;if(!moves(day).includes(cur))cur=first();stage()}
+function show(){const c=$('clock');if(!c)return;const l=end?Math.max(0,Math.ceil((end-Date.now())/1000)):dur();c.textContent=Math.floor(l/60)+':'+pad(l%60);
+ const name=()=>$('go').textContent=end?'Restart':X[cur][6]?'Start timer':'Start rest';
+ if(end&&!l){end=0;clearInterval(tick);if(hold&&X[cur][7]&&!side){side=1;FIG.show($('fig'),fig());$('tmsg').textContent='Switch to the right side.'}
+  else if(hold){side=0;if(X[cur][7])FIG.show($('fig'),fig());$('tmsg').textContent='Well done. Move on when you are ready.'}
+  else $('tmsg').textContent='Had a sip? Go when you can talk easily. Take longer if you need it.';if(hold){hold=0;return show()}}
+ name()}
+const weekList=()=>{$('week').innerHTML=WEEK.map(d=>`<li class="wk"><b>${N[d].slice(0,3)}</b><div><b>${D[d].t}</b>${D[d].k[0]==='R'?'':`<br>${D[d].p}, ${D[d].m}<br>${[...(D[d].a||D[d].easy),...(D[d].b||[])].map(i=>X[i][0]).join(', ')}${D[d].a?', then 5 stretches':''}`}</div></li>`).join('')};
+$('build').innerHTML=B.map(b=>`<li><b>Week ${b[0]===b[1]?b[0]:b[0]+' to '+b[1]}: ${b[3]} of each move</b><br>${b[2]}</li>`).join('');
+function link(k){const s=slot(k),x=W[k],[H,M]=s.t.split(':').map(Number),now=new Date(),b=at(S.start),a=b>now?b:new Date();a.setHours(H,M,0,0);
+ if(x)a.setDate(a.getDate()+(s.d-a.getDay()+7)%7);if(a<=now)a.setDate(a.getDate()+(x?7:1));
+ const e=new Date(a.getTime()+(x?x.n:15)*6e4),f=d=>ymd(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+ const q={action:'TEMPLATE',text:x?`${x.t} (${x.p})`:'Water check: fill your bottle',dates:f(a)+'/'+f(e),ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,recur:'RRULE:FREQ='+(x?'WEEKLY;BYDAY='+['SU','MO','TU','WE','TH','FR','SA'][s.d]:'DAILY'),details:x?(x.a?'Warm up\n'+[...x.a,'5 minute water break',...x.b].map(i=>X[i]?X[i][0]:i).join('\n')+'\n5 minute stretch':x.easy.map(i=>X[i][0]+', '+X[i][1]).join('\n'))+'\n\nBring water. Skip it if you feel unwell.':'Refill and drink. Repeat through the day.'};
+ return 'https://calendar.google.com/calendar/render?'+Object.entries(q).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')}
+const addBtn=k=>slot(k).t?`<a target="_blank" rel="noopener" href="${esc(link(k))}">Add to Google Calendar</a>`:'<p class="wait">Pick a time to add this to your calendar.</p>';
+function cal(){$('start').value=S.start;
+ const q=['A','B','C'].map(k=>slot(k).d),near=q.some(a=>q.includes((a+1)%7));
+ $('near').hidden=!near;
+ $('cal').innerHTML=[...Object.keys(W).sort((a,b)=>(slot(a).d+6)%7-(slot(b).d+6)%7),'water'].map(k=>{const x=W[k],s=slot(k);return `<li class="cal"><h3>${x?x.t:'Daily water check'}</h3><div class="in">${x?`<label>Day<select id="d-${k}" data-c="${k}">${WEEK.map(d=>`<option value="${d}" ${d===s.d?'selected':''}>${N[d]}</option>`).join('')}</select></label>`:''}<label>Time<input type="time" id="h-${k}" data-c="${k}" value="${esc(s.t)}"></label></div><div id="a-${k}">${addBtn(k)}</div></li>`}).join('')}
+const all=()=>{build();weekList();if(!moves(day).includes(cur))cur=first();draw();cal()};
+function route(){const v=['today','plan','reminders','safety'].includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.pick){cur=s.pick;stage();$('stage').scrollIntoView({block:'start'})}
+ else if(s.go){const M=moves(day);cur=M[M.indexOf(cur)-1]||cur;stage()}
+ else if('done' in s){roll();const M=moves(day),t=S.ticks[K(cur)];if(!t){S.ticks[K(cur)]=1;const c=$('t-'+cur);if(c)c.checked=true;save();days()}cur=M[M.indexOf(cur)+1]||cur;stage()}
+ else if(s.d){day=+s.d;cur=first()||'';draw();$('days').querySelector(`[data-d="${day}"]`).focus()}
+ else if(s.off){S.off=s.off==='1'?today:'';save();draw()}
+ else if('pz' in s)FIG.toggle();
+ else if('clear' in s){ids(day).forEach(i=>delete S.ticks[K(i)]);save();draw()}
+ else if('rest' in s){hold=X[cur][6]?1:0;end=Date.now()+dur()*1e3;clearInterval(tick);tick=setInterval(show,250);$('tmsg').textContent=hold?(X[cur][7]?(side?'Right side. ':'Left side. '):'')+'Keep breathing.':'Breathe slowly and sip some water.';show()}});
+document.addEventListener('change',e=>{const t=e.target,s=t.dataset;
+ if(s.k){roll();if(t.checked)S.ticks[s.k]=1;else delete S.ticks[s.k];save();days();stage()}
+ else if(t.id==='week-n'){S.wo+=+t.value-week();save();draw();$('week-n').focus()}
+ else if(t.id==='start'){if(!t.value)return;S.start=t.value;save();open1();cur='';all()}
+ else if(s.c){const k=s.c;
+  if(t.type==='time'){S.slot[k]={...S.slot[k],t:t.value};save();$('a-'+k).innerHTML=addBtn(k)}
+  else{const d=+t.value,o=Object.keys(W).find(j=>j!==k&&slot(j).d===d),from=slot(k).d;if(o)S.slot[o]={...S.slot[o],d:from};S.slot[k]={...S.slot[k],d};save();
+   $('moved').textContent=W[k].t+' is now on '+N[d]+'.'+(o?' '+W[o].t+' moved to '+N[from]+'.':'');open1();cur='';all();$('d-'+k).focus()}}});
+document.addEventListener('input',e=>{const k=e.target.dataset.kg;if(k){S.kg[k]=e.target.value;save()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today!==ymd(new Date())){today=ymd(new Date());roll();save();open1();cur='';all()}});
+addEventListener('hashchange',route);
+FIG.onpause=v=>{const b=$('pz');if(b){b.setAttribute('aria-pressed',v);b.setAttribute('aria-label',v?'Play the figure':'Pause the figure')}};
+function start(d){try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}if(d&&d.S)S={...S,...d.S};roll();build();open1();if(d&&d.today===today){day=d.day;cur=d.cur||''}all();route()}
+window.claude?.hot?.snapshot?.(()=>({S,day,today,cur}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
