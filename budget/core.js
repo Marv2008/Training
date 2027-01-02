@@ -83,7 +83,9 @@ export function budget(plan, entries, today) {
   /* Bills on or before today that should be filled in by themselves */
   const fill = []; for (let m = addM(ym, -2); m <= ym; m = addM(m, 1)) fill.push(...due(m).filter(x => !x.hit && !x.skip && !x.wait && x.b.auto !== false && x.d <= today));
   const check = entries.filter(e => e.auto && e.due).sort((a, b) => a.date < b.date ? -1 : 1);
-  return { cats, cat, bills, isIn, group, val, due, limit, month, next, payday, days: Math.max(1, days(today, payday)), exact: !!bal, left, open, owe, card, safe: cents(left - owe - card), debts, saved, fill, check };
+  /* What the rest of this month's pay leaves after the rest of this month's bills */
+  const rest = due(ym).filter(x => x.d >= payday && !x.hit && !x.skip), more = cents(rest.reduce((s, x) => s + (isIn(x.b) ? x.b.amt : -x.b.amt), 0));
+  return { more, cats, cat, bills, isIn, group, val, due, limit, month, next, payday, days: Math.max(1, days(today, payday)), exact: !!bal, left, open, owe, card, safe: cents(left - owe - card), debts, saved, fill, check };
 }
 
 /* A new budget's categories */
