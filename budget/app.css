@@ -51,3 +51,4 @@ input,select{width:100%;min-height:52px;border-radius:14px;border:2px solid var(
 .gate{display:grid;gap:14px;padding-top:12px}form{display:grid;gap:12px;padding:8px 0}.gate>.hero{padding-bottom:20px}button.over{color:var(--bad)}input[type=file]{padding:12px}
 @media(max-height:760px){.pad button{min-height:44px}.cats .pic{width:48px;height:48px}}
 nav span{font-size:min(.8125rem,17px);white-space:nowrap}
+td+td,th+th{padding-left:14px}
